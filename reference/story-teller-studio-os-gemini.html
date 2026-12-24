@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORY TELLER — STUDIO OS</title>
+  <!-- Google Fonts: Playfair Display (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Revenue & Analytics Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0B0B0D',
+            graphite: '#141418',
+            surface: '#1A1A20',
+            borderline: '#26262E',
+            ivory: '#F5F1E8',
+            muted: '#9A9AA4',
+            gold: '#D4AF37',
+            champagne: '#C9A96E',
+            emeraldMuted: '#2E7D5B',
+            amberMuted: '#D99B26',
+            crimsonMuted: '#C84B4B',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0B0B0D;
+      color: #F5F1E8;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-editorial {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0B0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #26262E;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C9A96E;
+    }
+    /* Tabular numbers for financial alignment */
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle gold hairline glow on hover */
+    .card-luxury {
+      background-color: #141418;
+      border: 1px solid #26262E;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .card-luxury:hover {
+      border-color: rgba(201, 169, 110, 0.35);
+    }
+    /* Editorial photographic frame placeholders (zero broken external images) */
+    .art-frame-1 { background: linear-gradient(135deg, #1f1916 0%, #3d2c22 45%, #161311 100%); }
+    .art-frame-2 { background: linear-gradient(160deg, #191c22 0%, #2d333d 50%, #121418 100%); }
+    .art-frame-3 { background: linear-gradient(145deg, #211e18 0%, #4b3d28 52%, #171510 100%); }
+    .art-frame-4 { background: linear-gradient(125deg, #1d1a1f 0%, #3a2e38 50%, #141215 100%); }
+    .art-frame-5 { background: linear-gradient(135deg, #18201d 0%, #2a3a33 50%, #101513 100%); }
+    .art-frame-6 { background: linear-gradient(155deg, #241d19 0%, #4f3829 50%, #181310 100%); }
+
+    /* Client Portal Luxury Ivory Mode */
+    .portal-ivory {
+      background-color: #FAF8F4;
+      color: #171614;
+    }
+    .portal-ivory .portal-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E8E0D1;
+      color: #171614;
+    }
+    .portal-ivory .portal-muted {
+      color: #6B6559;
+    }
+    .portal-accent {
+      color: #B59451;
+    }
+    /* Smooth view transitions */
+    .view-section {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Clean Print Styles for Printable Quotation Sheet */
+    @media print {
+      body * { visibility: hidden !important; }
+      #printable-quote-sheet, #printable-quote-sheet * { visibility: visible !important; }
+      #printable-quote-sheet {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        background: #0B0B0D !important;
+        color: #F5F1E8 !important;
+        border: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-ivory antialiased selection:bg-gold/20 selection:text-ivory">
+  <!-- App Shell -->
+  <div id="app" class="flex min-h-screen relative">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Collapsible Left Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-graphite border-r border-borderline flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Brand Mark -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-borderline shrink-0">
+        <button onclick="navigate('dashboard')" class="flex items-center gap-3 text-left group">
+          <div class="w-8 h-8 rounded border border-gold/50 flex items-center justify-center bg-obsidian shrink-0">
+            <span class="font-editorial text-gold text-sm font-semibold tracking-wider">ST</span>
+          </div>
+          <div class="sidebar-label overflow-hidden">
+            <div class="font-editorial text-[14px] tracking-[0.2em] text-ivory leading-none group-hover:text-gold transition-colors">STORY TELLER</div>
+            <div class="text-[9px] tracking-[0.28em] text-champagne uppercase mt-1 leading-none">STUDIO OS</div>
+          </div>
+        </button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-muted hover:text-ivory p-1" aria-label="Close menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation List -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5 text-[13px]" id="sidebar-nav">
+        <!-- Populated by JS -->
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-3 border-t border-borderline shrink-0">
+        <div class="flex items-center justify-between px-2 py-2 rounded bg-surface/60 border border-borderline">
+          <div class="sidebar-label min-w-0">
+            <p class="text-[11px] font-medium text-ivory truncate">Nagpur & Pune HQ</p>
+            <p class="text-[10px] text-muted truncate">Cinematic · Editorial · Timeless</p>
+          </div>
+          <button onclick="toggleSidebarCollapse()" class="hidden lg:flex text-muted hover:text-gold p-1 rounded transition-colors" title="Toggle sidebar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.75 19.5l-7.5-7.5 7.5-7.5m-6 15L5.25 12l7.5-7.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 h-16 bg-obsidian/95 backdrop-blur border-b border-borderline px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden text-muted hover:text-ivory p-2 rounded border border-borderline bg-graphite" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+          </button>
+          <!-- Global Search -->
+          <div class="relative flex-1 max-w-md hidden sm:block">
+            <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+            <input id="global-search" oninput="handleGlobalSearch(this.value)" type="text" placeholder="Search enquiries, projects, clients..." class="w-full bg-graphite border border-borderline rounded px-9 py-1.5 text-xs text-ivory placeholder-muted focus:outline-none focus:border-champagne/60 transition-colors" />
+          </div>
+          <!-- DEMO DATA Badge -->
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-semibold tracking-widest uppercase border border-amberMuted/40 bg-amberMuted/10 text-amberMuted shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberMuted"></span>
+            DEMO DATA
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Launch Separate Client Portal Button -->
+          <button onclick="openClientPortal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-champagne/50 bg-champagne/10 text-gold text-xs font-medium hover:bg-champagne/20 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            <span>Client Portal</span>
+          </button>
+
+          <!-- Notifications Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded border border-borderline bg-graphite text-muted hover:text-ivory hover:border-champagne/40 transition-colors" aria-label="Notifications">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"/></svg>
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-gold"></span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-graphite border border-borderline rounded-md shadow-2xl z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-borderline flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-ivory">Notifications</span>
+                <span class="text-[10px] text-champagne">3 Unread</span>
+              </div>
+              <div class="divide-y divide-borderline max-h-72 overflow-y-auto text-xs">
+                <div class="p-3 hover:bg-surface/60 cursor-pointer" onclick="navigate('enquiries'); toggleNotifications();">
+                  <p class="text-ivory font-medium">New Wedding Enquiry</p>
+                  <p class="text-muted mt-0.5">Meera & Vivek requested a quote for Engagement Ceremony (Nagpur).</p>
+                  <p class="text-[10px] text-champagne mt-1">18 mins ago</p>
+                </div>
+                <div class="p-3 hover:bg-surface/60 cursor-pointer" onclick="navigate('galleries'); toggleNotifications();">
+                  <p class="text-ivory font-medium">Client Approval Update</p>
+                  <p class="text-muted mt-0.5">Aarti & Rohan favorited 42 images in their wedding selection gallery.</p>
+                  <p class="text-[10px] text-champagne mt-1">2 hours ago</p>
+                </div>
+                <div class="p-3 hover:bg-surface/60 cursor-pointer" onclick="navigate('calendar'); toggleNotifications();">
+                  <p class="text-ivory font-medium">Schedule Conflict Alert</p>
+                  <p class="text-muted mt-0.5">Lead Drone Op (Kabir) double-booked on 18 Jan 2027.</p>
+                  <p class="text-[10px] text-crimsonMuted mt-1">5 hours ago</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Add Button -->
+          <button onclick="openQuickAddModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <span class="hidden sm:inline">Quick Add</span>
+          </button>
+
+          <!-- User Profile -->
+          <div class="hidden md:flex items-center gap-2.5 pl-2 border-l border-borderline">
+            <div class="text-right">
+              <p class="text-xs font-medium text-ivory leading-none">Rohan Deshmukh</p>
+              <p class="text-[10px] text-muted mt-1 leading-none">Studio Director</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-surface border border-champagne/40 flex items-center justify-center text-xs font-editorial text-gold">RD</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace Container -->
+      <main id="main-content" class="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+        <!-- Active view rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN SEPARATE CLIENT PORTAL OVERLAY (Warm Ivory #FAF8F4) -->
+  <div id="client-portal-overlay" class="fixed inset-0 z-[90] hidden flex-col portal-ivory overflow-y-auto">
+    <!-- Rendered dynamically by renderClientPortal() -->
+  </div>
+
+  <!-- Lightbox Overlay for Client Portal Gallery -->
+  <div id="lightbox-overlay" class="fixed inset-0 z-[95] hidden bg-black/90 items-center justify-center p-4 backdrop-blur-sm" onclick="if(event.target===this) closeLightbox()">
+    <div id="lightbox-content" class="max-w-4xl w-full relative"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-2.5 px-4 py-3 rounded border border-champagne/40 bg-graphite shadow-2xl text-xs text-ivory">
+    <span class="w-2 h-2 rounded-full bg-gold"></span>
+    <span id="toast-message">Action completed.</span>
+  </div>
+
+  <!-- Quick Add / Generic Modal Container -->
+  <div id="modal-overlay" class="fixed inset-0 bg-black/75 z-[80] hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div id="modal-box" class="bg-graphite border border-borderline rounded-md w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <!-- Slide-over Drawer Container -->
+  <div id="drawer-overlay" class="fixed inset-0 bg-black/70 z-[70] hidden justify-end backdrop-blur-xs" onclick="if(event.target===this) closeDrawer()">
+    <div id="drawer-panel" class="w-full max-w-xl bg-graphite border-l border-borderline h-full overflow-y-auto shadow-2xl flex flex-col">
+      <!-- Dynamic drawer content -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & FICTIONAL DEMO DATA (Story Teller Photography — Nagpur & Pune)
+    // =========================================================================
+    const IMG_FALLBACK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='100%25' height='100%25' fill='%231A1A20'/%3E%3Ctext x='50%25' y='50%25' fill='%23C9A96E' font-family='Georgia,serif' font-size='20' text-anchor='middle' dominant-baseline='middle'%3ESTORY TELLER PHOTOGRAPHY%3C/text%3E%3C/svg%3E";
+
+    const state = {
+      currentView: 'dashboard',
+      sidebarCollapsed: false,
+      enquiryStatusFilter: 'All',
+      enquiryCategoryFilter: 'All',
+      calendarMode: 'Month',
+      portalOpen: false,
+      portalUnlocked: false,
+      portalProjectId: 'PRJ-01',
+      portalPinError: '',
+      approvalFilter: 'All',
+      selectedQuoteTemplate: 'Wedding',
+      revenueChartInstance: null,
+      categoryChartInstance: null,
+      enquiries: [
+        { id: 'ENQ-1048', client: 'Aarti & Rohan', phone: '+91 98230 11204', email: 'aarti.rohan@demo.in', source: 'Instagram', category: 'Wedding', date: '2027-01-14', location: 'Nagpur', budget: 350000, status: 'Confirmed', followUp: '2026-12-26', notes: 'Full 3-day royal wedding coverage with heirloom album & drone film.', history: ['18 Dec: Initial WhatsApp enquiry received.', '19 Dec: Consultation call completed at Nagpur Studio.', '21 Dec: Quotation QT-401 approved & advance received.'] },
+        { id: 'ENQ-1049', client: 'Sneha & Karan', phone: '+91 97650 88421', email: 'sneha.k@demo.in', source: 'Website Quote', category: 'Pre-Wedding', date: '2027-01-22', location: 'Lonavala', budget: 85000, status: 'Quotation Sent', followUp: '2026-12-24', notes: '2-day cinematic pre-wedding at misty hills + sunset drone shots.', history: ['20 Dec: Submitted website quotation calculator.', '22 Dec: Sent custom Lonavala travel package QT-405.'] },
+        { id: 'ENQ-1050', client: 'Veda Botanicals', phone: '+91 91234 55670', email: 'brand@vedabotanicals.demo', source: 'LinkedIn', category: 'Commercial', date: '2027-01-18', location: 'Pune', budget: 190000, status: 'Negotiation', followUp: '2026-12-25', notes: 'Product launch photography + 60s brand film + 6 vertical reels.', history: ['15 Dec: Brief received from marketing lead.', '18 Dec: Storyboard & quote presented on Zoom.'] },
+        { id: 'ENQ-1051', client: 'Nagpur Tech Summit', phone: '+91 94221 30912', email: 'events@nagpurtech.demo', source: 'Referral', category: 'Commercial', date: '2027-02-05', location: 'Nagpur', budget: 140000, status: 'Discussion', followUp: '2026-12-27', notes: 'Corporate film, keynote coverage, aerial venue shots, same-day reels.', history: ['21 Dec: Intro call with organizing committee.'] },
+        { id: 'ENQ-1052', client: 'Priya Kulkarni', phone: '+91 98812 77341', email: 'priya.k@demo.in', source: 'Instagram', category: 'Maternity', date: '2027-01-10', location: 'Pune', budget: 35000, status: 'Confirmed', followUp: '2026-12-28', notes: 'Editorial studio + outdoor golden hour maternity shoot.', history: ['12 Dec: Booked outdoor maternity slot in Koregaon Park.'] },
+        { id: 'ENQ-1053', client: 'Meera & Vivek', phone: '+91 98234 44109', email: 'meera.vivek@demo.in', source: 'WhatsApp', category: 'Engagement', date: '2027-02-12', location: 'Nagpur', budget: 95000, status: 'New', followUp: '2026-12-23', notes: 'Ring ceremony candid photography + cinematic highlight teaser.', history: ['23 Dec: Enquiry arrived via website WhatsApp button.'] },
+        { id: 'ENQ-1054', client: "Aarav's 1st Birthday", phone: '+91 99220 66182', email: 'patil.family@demo.in', source: 'Referral', category: 'Birthday', date: '2027-01-29', location: 'Nagpur', budget: 48000, status: 'Contacted', followUp: '2026-12-26', notes: 'First birthday celebration, candid family portraits & highlight film.', history: ['22 Dec: Sent birthday portfolio samples.'] },
+        { id: 'ENQ-1055', client: 'Studio Reel Pack', phone: '+91 98901 22314', email: 'creator@studiox.demo', source: 'Instagram', category: 'Reels', date: '2027-01-08', location: 'Pune', budget: 28000, status: 'Confirmed', followUp: '2026-12-29', notes: 'Monthly iPhone shoots & vertical reel editing pack (8 reels).', history: ['19 Dec: Confirmed retainer for January.'] },
+      ],
+      clients: [
+        { id: 'CL-01', name: 'Aarti & Rohan Deshpande', type: 'Wedding / Family', city: 'Nagpur', phone: '+91 98230 11204', email: 'aarti.rohan@demo.in', totalSpend: 350000, paid: 175000, projects: ['Aarti & Rohan — Wedding'], notes: 'Prefer warm editorial tones and classic black/gold album cover.' },
+        { id: 'CL-02', name: 'Sneha & Karan Joshi', type: 'Wedding / Family', city: 'Pune', phone: '+91 97650 88421', email: 'sneha.k@demo.in', totalSpend: 85000, paid: 25000, projects: ['Sneha & Karan — Pre-Wedding'], notes: 'Requested early morning fog shots in Lonavala.' },
+        { id: 'CL-03', name: 'Veda Botanicals Pvt Ltd', type: 'Commercial Brand', city: 'Pune', phone: '+91 91234 55670', email: 'brand@vedabotanicals.demo', totalSpend: 190000, paid: 95000, projects: ['Brand Campaign — Pune'], notes: 'Skincare brand launching Q1 line; requires clean studio lighting.' },
+        { id: 'CL-04', name: 'Nagpur Tech Summit', type: 'Institutional', city: 'Nagpur', phone: '+91 94221 30912', email: 'events@nagpurtech.demo', totalSpend: 140000, paid: 40000, projects: ['Corporate Film — Nagpur'], notes: 'Annual institutional conference; 2-day turnaround for press photos.' },
+        { id: 'CL-05', name: 'Priya Kulkarni', type: 'Wedding / Family', city: 'Pune', phone: '+91 98812 77341', email: 'priya.k@demo.in', totalSpend: 35000, paid: 35000, projects: ['Priya Kulkarni — Maternity'], notes: 'Pastel wardrobe styling, golden hour outdoor portrait focus.' },
+      ],
+      projects: [
+        {
+          id: 'PRJ-01', name: 'Aarti & Rohan — Wedding', client: 'Aarti & Rohan', category: 'Wedding', location: 'Nagpur', date: '14 Jan 2027', status: 'Client Review', budget: 350000, paid: 175000, team: ['RD', 'AK', 'SM'],
+          img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80',
+          schedule: [
+            { day: '13 Jan 2027', call: '09:00 AM', venue: 'Hotel Centre Point, Nagpur', duration: '6 hrs', event: 'Haldi & Mehendi' },
+            { day: '14 Jan 2027', call: '07:30 AM', venue: 'Heritage Lawns, Civil Lines, Nagpur', duration: '12 hrs', event: 'Royal Wedding & Reception' }
+          ],
+          crewRoles: { photographer: 'Rohan Deshmukh (RD)', videographer: 'Ananya Kulkarni (AK)', drone: 'Kabir Patil (KP)', editor: 'Siddharth More (SM)' },
+          deliverables: [
+            { label: '1200+ Curated High-Res Photos', done: true },
+            { label: 'Cinematic Wedding Film (25m)', done: false },
+            { label: '3-min Highlight Teaser', done: true },
+            { label: '40-Sheet Heirloom Album', done: false },
+            { label: 'Drone Aerial Footage (4K)', done: true }
+          ],
+          editingStageIndex: 5, // 0..6
+          milestones: [
+            { label: 'Booking Advance (50%)', amount: 175000, due: '21 Dec 2026', status: 'Paid' },
+            { label: 'Pre-Shoot Installment (30%)', amount: 105000, due: '10 Jan 2027', status: 'Pending' },
+            { label: 'Final Delivery Balance (20%)', amount: 70000, due: '28 Jan 2027', status: 'Pending' }
+          ],
+          activity: [
+            '22 Dec: Highlight teaser v2 uploaded to Client Portal.',
+            '20 Dec: Client favorited 42 frames for album layout.',
+            '18 Dec: Dual NAS + Cloud backup verified.'
+          ]
+        },
+        {
+          id: 'PRJ-02', name: 'Sneha & Karan — Pre-Wedding', client: 'Sneha & Karan', category: 'Pre-Wedding', location: 'Lonavala', date: '22 Jan 2027', status: 'Planning', budget: 85000, paid: 25000, team: ['AK', 'KP'],
+          img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '22 Jan 2027', call: '05:45 AM', venue: 'Tiger Point & Misty Hills, Lonavala', duration: '10 hrs', event: 'Sunrise & Sunset Pre-Wedding' }],
+          crewRoles: { photographer: 'Ananya Kulkarni (AK)', videographer: 'Ananya Kulkarni (AK)', drone: 'Kabir Patil (KP)', editor: 'Riya Jain (RJ)' },
+          deliverables: [{ label: '150 Retouched Portraits', done: false }, { label: 'Cinematic Love Story (4m)', done: false }, { label: '2 Instagram Reels', done: false }],
+          editingStageIndex: 0,
+          milestones: [{ label: 'Booking Advance', amount: 25000, due: '20 Dec 2026', status: 'Paid' }, { label: 'Shoot Week Balance', amount: 60000, due: '21 Jan 2027', status: 'Pending' }],
+          activity: ['22 Dec: Quotation QT-405 sent and travel route finalized.']
+        },
+        {
+          id: 'PRJ-03', name: 'Brand Campaign — Pune', client: 'Veda Botanicals', category: 'Commercial', location: 'Pune', date: '18 Jan 2027', status: 'Shoot Scheduled', budget: 190000, paid: 95000, team: ['RD', 'VN', 'KP'],
+          img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '18 Jan 2027', call: '09:00 AM', venue: 'Koregaon Park Studio, Pune', duration: '8 hrs', event: 'Skincare Product & Brand Film' }],
+          crewRoles: { photographer: 'Vikram Nair (VN)', videographer: 'Rohan Deshmukh (RD)', drone: 'Kabir Patil (KP)', editor: 'Siddharth More (SM)' },
+          deliverables: [{ label: '40 Hero Product Images', done: false }, { label: '60s Brand Film', done: false }, { label: '6 Vertical Ad Reels', done: false }],
+          editingStageIndex: 1,
+          milestones: [{ label: 'Retainer (50%)', amount: 95000, due: '15 Dec 2026', status: 'Paid' }, { label: 'Final Master Delivery (50%)', amount: 95000, due: '30 Jan 2027', status: 'Pending' }],
+          activity: ['20 Dec: Storyboard & Shot List approved by brand team.']
+        },
+        {
+          id: 'PRJ-04', name: 'Corporate Film — Nagpur', client: 'Nagpur Tech Summit', category: 'Commercial', location: 'Nagpur', date: '05 Feb 2027', status: 'Confirmed', budget: 140000, paid: 40000, team: ['RD', 'SM'],
+          img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '05 Feb 2027', call: '08:30 AM', venue: 'MIHAN Convention Centre, Nagpur', duration: '9 hrs', event: 'Keynote & Conference Coverage' }],
+          crewRoles: { photographer: 'Rohan Deshmukh (RD)', videographer: 'Siddharth More (SM)', drone: 'Kabir Patil (KP)', editor: 'Siddharth More (SM)' },
+          deliverables: [{ label: 'Corporate Aftermovie (5m)', done: false }, { label: 'Keynote Photo Bank', done: false }, { label: 'Drone Venue Opener', done: false }],
+          editingStageIndex: 0,
+          milestones: [{ label: 'Advance Deposit', amount: 40000, due: '21 Dec 2026', status: 'Paid' }, { label: 'Final Balance', amount: 100000, due: '08 Feb 2027', status: 'Pending' }],
+          activity: ['21 Dec: Intro call completed and PO issued.']
+        },
+        {
+          id: 'PRJ-05', name: 'Priya Kulkarni — Maternity', client: 'Priya Kulkarni', category: 'Maternity', location: 'Pune', date: '10 Jan 2027', status: 'Editing', budget: 35000, paid: 35000, team: ['VN', 'RJ'],
+          img: 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '10 Jan 2027', call: '06:30 AM', venue: 'Empress Garden, Pune', duration: '3 hrs', event: 'Golden Hour Maternity Portraits' }],
+          crewRoles: { photographer: 'Vikram Nair (VN)', videographer: 'Vikram Nair (VN)', drone: 'N/A', editor: 'Riya Jain (RJ)' },
+          deliverables: [{ label: '60 Retouched Portraits', done: false }, { label: '1-min Maternity Film', done: true }],
+          editingStageIndex: 3,
+          milestones: [{ label: 'Full Pre-Payment', amount: 35000, due: '12 Dec 2026', status: 'Paid' }],
+          activity: ['19 Dec: Soft pastel matte preset applied to selects.']
+        },
+        {
+          id: 'PRJ-06', name: "Aarav's 1st Birthday", client: 'Patil Family', category: 'Birthday', location: 'Nagpur', date: '29 Jan 2027', status: 'Shoot Completed', budget: 48000, paid: 24000, team: ['AK', 'SM'],
+          img: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '29 Jan 2027', call: '04:00 PM', venue: 'Radisson Blu, Nagpur', duration: '5 hrs', event: '1st Birthday Celebration' }],
+          crewRoles: { photographer: 'Ananya Kulkarni (AK)', videographer: 'Siddharth More (SM)', drone: 'N/A', editor: 'Riya Jain (RJ)' },
+          deliverables: [{ label: '300 Event Photos', done: false }, { label: 'Birthday Highlight Film (3m)', done: false }],
+          editingStageIndex: 2,
+          milestones: [{ label: 'Advance (50%)', amount: 24000, due: '15 Dec 2026', status: 'Paid' }, { label: 'Delivery Balance', amount: 24000, due: '04 Feb 2027', status: 'Pending' }],
+          activity: ['22 Dec: Data backed up to RAID-10 NAS & Cloud.']
+        },
+        {
+          id: 'PRJ-07', name: 'Meera & Vivek — Engagement', client: 'Meera & Vivek', category: 'Engagement', location: 'Nagpur', date: '12 Feb 2027', status: 'Approved', budget: 95000, paid: 95000, team: ['RD', 'RJ'],
+          img: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '12 Feb 2027', call: '05:00 PM', venue: 'Tuli Imperial, Nagpur', duration: '6 hrs', event: 'Ring Ceremony & Cocktail' }],
+          crewRoles: { photographer: 'Rohan Deshmukh (RD)', videographer: 'Riya Jain (RJ)', drone: 'N/A', editor: 'Siddharth More (SM)' },
+          deliverables: [{ label: '400 Candid & Stage Photos', done: true }, { label: 'Engagement Teaser Reel', done: true }],
+          editingStageIndex: 6,
+          milestones: [{ label: 'Full Payment', amount: 95000, due: '10 Dec 2026', status: 'Paid' }],
+          activity: ['23 Dec: Final album & teaser approved by couple.']
+        },
+        {
+          id: 'PRJ-08', name: 'Studio Reel Pack — Jan', client: 'Studio X Pune', category: 'Reels', location: 'Pune', date: '08 Jan 2027', status: 'Delivered', budget: 28000, paid: 28000, team: ['RJ'],
+          img: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80',
+          schedule: [{ day: '08 Jan 2027', call: '10:00 AM', venue: 'Baner Studio, Pune', duration: '4 hrs', event: '8 Vertical iPhone Reels' }],
+          crewRoles: { photographer: 'Riya Jain (RJ)', videographer: 'Riya Jain (RJ)', drone: 'N/A', editor: 'Riya Jain (RJ)' },
+          deliverables: [{ label: '8 Vertical iPhone Reels', done: true }, { label: 'Color-Graded Master Exports', done: true }],
+          editingStageIndex: 6,
+          milestones: [{ label: 'Monthly Retainer', amount: 28000, due: '01 Jan 2027', status: 'Paid' }],
+          activity: ['23 Dec: All 8 reels delivered via gallery link.']
+        },
+      ],
+      team: [
+        { code: 'RD', name: 'Rohan Deshmukh', role: 'Lead Photographer & Director', city: 'Nagpur', status: 'Available', load: 75, skills: ['Wedding', 'Commercial', 'Editorial'] },
+        { code: 'AK', name: 'Ananya Kulkarni', role: 'Senior Cinematographer', city: 'Pune', status: 'On Shoot', load: 85, skills: ['Cinematic Film', 'Pre-Wedding', 'Maternity'] },
+        { code: 'SM', name: 'Siddharth More', role: 'Lead Video Editor & Colorist', city: 'Nagpur', status: 'Editing', load: 90, skills: ['DaVinci Resolve', 'Wedding Films', 'Teasers'] },
+        { code: 'KP', name: 'Kabir Patil', role: 'Drone Operator & Aerial DOP', city: 'Pune', status: 'Conflict Alert', load: 95, skills: ['FPV Drone', 'Mavic 3 Pro', 'Aerial'] },
+        { code: 'VN', name: 'Vikram Nair', role: 'Commercial Photographer', city: 'Pune', status: 'Available', load: 60, skills: ['Product', 'Studio Lighting', 'Brand'] },
+        { code: 'RJ', name: 'Riya Jain', role: 'Photo Retoucher & Reel Editor', city: 'Nagpur', status: 'Editing', load: 70, skills: ['Lightroom', 'Photoshop', 'iPhone Reels'] },
+      ],
+      editingQueue: [
+        { project: 'Aarti & Rohan — Wedding', stage: 'Client Review', editor: 'Siddharth More', culling: 100, video: 'Cut v2 Ready', retouch: '92% Done', revisions: 2, deadline: '28 Dec 2026', note: 'Couple requested slightly warmer tone in sangeet reel.' },
+        { project: 'Priya Kulkarni — Maternity', stage: 'Editing', editor: 'Riya Jain', culling: 100, video: 'Color Grading', retouch: '60% Done', revisions: 0, deadline: '30 Dec 2026', note: 'Soft pastel matte preset applied.' },
+        { project: "Aarav's 1st Birthday", stage: 'Photo Culling', editor: 'Riya Jain', culling: 45, video: 'Data Backup', retouch: 'Pending', revisions: 0, deadline: '04 Jan 2027', note: 'Dual NAS + Cloud backup verified.' },
+        { project: 'Brand Campaign — Pune', stage: 'Data Backup', editor: 'Vikram Nair', culling: 10, video: 'Ingest Queue', retouch: 'Pending', revisions: 0, deadline: '25 Jan 2027', note: 'RAW plates copied to RAID-10.' },
+        { project: 'Meera & Vivek — Engagement', stage: 'Final Approval', editor: 'Siddharth More', culling: 100, video: 'Approved', retouch: '100% Done', revisions: 0, deadline: 'Delivered', note: 'Ready for archival & print.' },
+      ],
+      galleryPhotos: [
+        { id: 1, projectId: 'PRJ-01', project: 'Aarti & Rohan — Wedding', client: 'Aarti & Rohan', title: 'The Bridal Portrait', sub: 'Golden Hour · Nagpur', img: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80', fav: true, album: true, status: 'Approved', comment: 'Love the veil lighting here!', timestamp: '22 Dec · 04:15 PM' },
+        { id: 2, projectId: 'PRJ-01', project: 'Aarti & Rohan — Wedding', client: 'Aarti & Rohan', title: 'Royal Varmala Moment', sub: 'Main Lawn · 19:40 IST', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80', fav: true, album: true, status: 'Approved', comment: '', timestamp: '22 Dec · 05:02 PM' },
+        { id: 3, projectId: 'PRJ-01', project: 'Aarti & Rohan — Wedding', client: 'Aarti & Rohan', title: 'First Dance Silhouette', sub: 'Sangeet Evening', img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80', fav: false, album: false, status: 'Pending', comment: '', timestamp: '23 Dec · 10:12 AM' },
+        { id: 4, projectId: 'PRJ-01', project: 'Aarti & Rohan — Wedding', client: 'Aarti & Rohan', title: 'Editorial Couple Frame', sub: 'Heritage Corridor', img: 'https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=900&q=80', fav: true, album: true, status: 'Revision Requested', comment: 'Could we crop the left pillar slightly?', timestamp: '23 Dec · 11:30 AM' },
+        { id: 5, projectId: 'PRJ-02', project: 'Sneha & Karan — Pre-Wedding', client: 'Sneha & Karan', title: 'Misty Hills Embrace', sub: 'Lonavala · Sunrise', img: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80', fav: true, album: true, status: 'Pending', comment: 'Checking warm grade option.', timestamp: '23 Dec · 01:05 PM' },
+        { id: 6, projectId: 'PRJ-03', project: 'Brand Campaign — Pune', client: 'Veda Botanicals', title: 'Hero Serum Flatlay', sub: 'Studio Lighting · Pune', img: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=900&q=80', fav: false, album: false, status: 'Approved', comment: 'Approved for Q1 digital ads.', timestamp: '21 Dec · 06:20 PM' },
+        { id: 7, projectId: 'PRJ-05', project: 'Priya Kulkarni — Maternity', client: 'Priya Kulkarni', title: 'Golden Hour Portrait', sub: 'Empress Garden · Pune', img: 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=900&q=80', fav: true, album: true, status: 'Pending', comment: '', timestamp: '23 Dec · 02:40 PM' },
+        { id: 8, projectId: 'PRJ-03', project: 'Brand Campaign — Pune', client: 'Veda Botanicals', title: 'Botanical Texture Macro', sub: 'Campaign Visual 04', img: 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=900&q=80', fav: false, album: false, status: 'Revision Requested', comment: 'Please soften the highlight on cap edge.', timestamp: '22 Dec · 03:18 PM' },
+      ],
+      deliveries: [
+        { project: 'Aarti & Rohan — Wedding', photos: '1,240 JPGs (High-Res)', video: '4K Film + Teaser', link: 'https://gallery.storytellerphotography.org/aarti-rohan', expiry: '30 Jun 2027', access: 'Active', album: 'In Design', backup: 'NAS + Cloud + Cold', storageGB: 142 },
+        { project: 'Meera & Vivek — Engagement', photos: '410 JPGs (High-Res)', video: 'Highlight Reel', link: 'https://gallery.storytellerphotography.org/meera-vivek', expiry: '15 May 2027', access: 'Active', album: 'Dispatched', backup: 'NAS + Cloud', storageGB: 48 },
+        { project: 'Studio Reel Pack — Jan', photos: 'N/A (Video Pack)', video: '8 Vertical Reels', link: 'https://gallery.storytellerphotography.org/studiox-jan', expiry: '01 Mar 2027', access: 'Expiring Soon', album: 'N/A', backup: 'Cloud Only', storageGB: 18 },
+        { project: 'Priya Kulkarni — Maternity', photos: '60 Retouched JPGs', video: '1-min Film', link: 'https://gallery.storytellerphotography.org/priya-k', expiry: 'Pending', access: 'Locked', album: 'Optional', backup: 'NAS Only', storageGB: 24 },
+      ],
+      shotList: [
+        { id: 1, item: 'Hero Serum Bottle — Macro Dew Drops', type: 'Product Photo', done: true },
+        { id: 2, item: 'Founder Interview — Soft Keylight Setup', type: 'Brand Film', done: true },
+        { id: 3, item: 'Lifestyle Application — Morning Vanity', type: 'Vertical Reel', done: false },
+        { id: 4, item: 'Packaging Flatlay on Warm Limestone', type: 'Product Photo', done: false },
+        { id: 5, item: 'Warehouse & Lab Aerial Drone Sweep', type: 'Drone', done: false },
+      ],
+      quoteConfig: {
+        days: 2,
+        travel: 15000,
+        addons: 0,
+        discountType: 'flat', // 'flat' or 'pct'
+        discountValue: 10000,
+        gstPct: 18,
+        advancePct: 50,
+        items: [
+          { id: 1, desc: 'Candid & Editorial Photography', qty: 2, rate: 32500 },
+          { id: 2, desc: 'Cinematic Film & Highlight Teaser', qty: 1, rate: 75000 },
+          { id: 3, desc: 'Aerial / Drone Coverage (4K)', qty: 1, rate: 22000 },
+          { id: 4, desc: '40-Sheet Heirloom Flush-Mount Album', qty: 1, rate: 28000 },
+        ],
+      },
+    };
+
+    const navStructure = [
+      { group: 'OVERVIEW', items: [{ id: 'dashboard', label: 'Dashboard', icon: 'home' }] },
+      { group: 'BUSINESS', items: [
+        { id: 'enquiries', label: 'Enquiries', icon: 'inbox' },
+        { id: 'clients', label: 'Clients', icon: 'users' },
+        { id: 'quotations', label: 'Quotations', icon: 'file' },
+        { id: 'bookings', label: 'Bookings', icon: 'bookmark' },
+      ]},
+      { group: 'OPERATIONS', items: [
+        { id: 'projects', label: 'Projects', icon: 'kanban' },
+        { id: 'calendar', label: 'Shoot Calendar', icon: 'calendar' },
+        { id: 'team', label: 'Team', icon: 'shield' },
+        { id: 'editing', label: 'Production / Editing', icon: 'film' },
+        { id: 'commercial', label: 'Commercial Studio', icon: 'briefcase' },
+      ]},
+      { group: 'CLIENT EXPERIENCE', items: [
+        { id: 'galleries', label: 'Client Galleries', icon: 'image' },
+        { id: 'approvals', label: 'Approvals', icon: 'check' },
+        { id: 'deliveries', label: 'Deliveries', icon: 'package' },
+      ]},
+      { group: 'BUSINESS INSIGHTS', items: [
+        { id: 'finance', label: 'Finance', icon: 'currency' },
+        { id: 'reports', label: 'Reports', icon: 'chart' },
+      ]},
+      { group: 'SETTINGS', items: [
+        { id: 'settings', label: 'Studio Settings', icon: 'settings' },
+        { id: 'access', label: 'Team Access', icon: 'key' },
+      ]},
+    ];
+
+    // Lucide-style crisp inline SVG icons
+    function icon(name, cls = 'w-4 h-4') {
+      const icons = {
+        home: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9v10.5a.75.75 0 00.75.75h4.5v-5.25h3v5.25H18a.75.75 0 00.75-.75V9"/>',
+        inbox: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.012 1.244l.256.512a2.25 2.25 0 002.013 1.244h3.218a2.25 2.25 0 002.013-1.244l.256-.512a2.25 2.25 0 012.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 00-2.15-1.588H6.911a2.25 2.25 0 00-2.15 1.588L2.35 13.177a2.25 2.25 0 00-.1.661z"/>',
+        users: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>',
+        file: '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
+        bookmark: '<path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>',
+        kanban: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125z"/>',
+        calendar: '<path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>',
+        shield: '<path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        film: '<path stroke-linecap="round" stroke-linejoin="round" d="M3.375 19.5h17.25m-17.25 0a1.125 1.125 0 01-1.125-1.125M3.375 19.5h1.5C5.496 19.5 6 18.996 6 18.375m-3.75 0V5.625m0 12.75v-1.5c0-.621.504-1.125 1.125-1.125m18.375 2.625V5.625m0 12.75c0 .621-.504 1.125-1.125 1.125m1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125m0 3.75h-1.5A1.125 1.125 0 0118 18.375M20.625 4.5H3.375m17.25 0c.621 0 1.125.504 1.125 1.125M20.625 4.5h-1.5C18.504 4.5 18 5.004 18 5.625m3.75 0v1.5c0 .621-.504 1.125-1.125 1.125M3.375 4.5c-.621 0-1.125.504-1.125 1.125M3.375 4.5h1.5C5.496 4.5 6 5.004 6 5.625"/>',
+        briefcase: '<path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0"/>',
+        image: '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>',
+        check: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        package: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/>',
+        currency: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+        chart: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>',
+        settings: '<path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        key: '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>',
+      };
+      return `<svg class="${cls} shrink-0" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">${icons[name] || icons.home}</svg>`;
+    }
+
+    function fmtINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN');
+    }
+
+    function badgeClass(status) {
+      const s = (status || '').toLowerCase();
+      if (['confirmed', 'approved', 'delivered', 'active', 'available', 'dispatched'].includes(s))
+        return 'bg-emeraldMuted/15 text-[#58c48d] border-emeraldMuted/30';
+      if (['quotation sent', 'negotiation', 'editing', 'client review', 'in design', 'expiring soon', 'discussion'].includes(s))
+        return 'bg-amberMuted/15 text-amberMuted border-amberMuted/30';
+      if (['lost', 'conflict alert', 'revision requested', 'locked'].includes(s))
+        return 'bg-crimsonMuted/15 text-[#e67878] border-crimsonMuted/30';
+      return 'bg-surface text-champagne border-borderline';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // NAVIGATION & LAYOUT CONTROLS
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = navStructure.map(section => `
+        <div>
+          <div class="sidebar-label px-2.5 mb-2 text-[10px] font-semibold tracking-[0.18em] text-muted/70 uppercase">${section.group}</div>
+          <div class="space-y-0.5">
+            ${section.items.map(item => {
+              const active = state.currentView === item.id;
+              return `
+                <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-2.5 py-2 rounded transition-colors ${active ? 'bg-champagne/12 text-gold border border-champagne/30 font-medium' : 'text-muted hover:text-ivory hover:bg-surface/60 border border-transparent'}">
+                  ${icon(item.icon, 'w-4 h-4')}
+                  <span class="sidebar-label truncate">${item.label}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function navigate(viewId) {
+      state.currentView = viewId;
+      renderSidebar();
+      toggleMobileSidebar(false);
+      renderView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function toggleSidebarCollapse() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('w-64', !state.sidebarCollapsed);
+      sb.classList.toggle('w-16', state.sidebarCollapsed);
+      document.querySelectorAll('.sidebar-label').forEach(el => {
+        el.classList.toggle('hidden', state.sidebarCollapsed);
+      });
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+    }
+
+    function handleGlobalSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return;
+      if (q.includes('quote') || q.includes('qt')) navigate('quotations');
+      else if (q.includes('aarti') || q.includes('wedding') || q.includes('sneha')) navigate('enquiries');
+      else if (q.includes('veda') || q.includes('commercial') || q.includes('corporate')) navigate('commercial');
+      else if (q.includes('approv') || q.includes('revis')) navigate('approvals');
+    }
+    // 4. ENHANCED QUOTATION BUILDER (Editable line items, GST, Flat/% Discount, Printable Preview)
+    function applyQuoteTemplate(tpl) {
+      state.selectedQuoteTemplate = tpl;
+      if (tpl === 'Wedding') {
+        state.quoteConfig.items = [
+          { id: Date.now() + 1, desc: 'Candid & Editorial Photography', qty: 2, rate: 32500 },
+          { id: Date.now() + 2, desc: 'Cinematic Film & Highlight Teaser', qty: 1, rate: 75000 },
+          { id: Date.now() + 3, desc: 'Aerial / Drone Coverage (4K)', qty: 1, rate: 22000 },
+          { id: Date.now() + 4, desc: '40-Sheet Heirloom Flush-Mount Album', qty: 1, rate: 28000 },
+        ];
+      } else if (tpl === 'Commercial Shoot') {
+        state.quoteConfig.items = [
+          { id: Date.now() + 1, desc: 'Commercial Product & Lifestyle Shoot', qty: 1, rate: 65000 },
+          { id: Date.now() + 2, desc: '60s Brand Film Production', qty: 1, rate: 85000 },
+          { id: Date.now() + 3, desc: '6 Vertical Social Ad Reels', qty: 1, rate: 30000 },
+        ];
+      } else {
+        state.quoteConfig.items = [
+          { id: Date.now() + 1, desc: 'iPhone 16 Pro Shoot & Gimbal Coverage', qty: 1, rate: 12000 },
+          { id: Date.now() + 2, desc: 'Vertical Reel Editing & Color Grading (8x)', qty: 8, rate: 2000 },
+        ];
+      }
+      renderView();
+    }
+
+    function addQuoteItem() {
+      state.quoteConfig.items.push({ id: Date.now(), desc: 'Additional Service / Deliverable', qty: 1, rate: 10000 });
+      renderView();
+    }
+
+    function removeQuoteItem(id) {
+      state.quoteConfig.items = state.quoteConfig.items.filter(x => x.id !== id);
+      renderView();
+    }
+
+    function updateQuoteItem(id, field, val) {
+      const it = state.quoteConfig.items.find(x => x.id === id);
+      if (!it) return;
+      it[field] = field === 'desc' ? val : (Number(val) || 0);
+      renderView();
+    }
+
+    function computeQuoteTotals() {
+      const q = state.quoteConfig;
+      const lineTotal = q.items.reduce((s, it) => s + (Number(it.qty) * Number(it.rate)), 0);
+      const subtotal = lineTotal + Number(q.travel || 0) + Number(q.addons || 0);
+      const discountAmt = q.discountType === 'pct'
+        ? Math.round(subtotal * (Math.min(100, Number(q.discountValue || 0)) / 100))
+        : Math.min(subtotal, Number(q.discountValue || 0));
+      const taxable = Math.max(0, subtotal - discountAmt);
+      const gstAmt = Math.round(taxable * (Number(q.gstPct || 0) / 100));
+      const grandTotal = taxable + gstAmt;
+      const advance = Math.round(grandTotal * (Number(q.advancePct || 0) / 100));
+      const balance = grandTotal - advance;
+      return { lineTotal, subtotal, discountAmt, taxable, gstAmt, grandTotal, advance, balance };
+    }
+
+    function viewQuotations() {
+      const q = state.quoteConfig;
+      const t = computeQuoteTotals();
+
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'BUSINESS · PROPOSALS',
+            'Custom Quotation Builder',
+            'Editable service line items, travel, discounts, configurable GST, and printable PDF preview. (Frontend Demo)',
+            `<button onclick="openQuotePDFPreview()" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Printable PDF Preview</button>`
+          )}
+
+          <div class="flex flex-wrap gap-2">
+            ${['Wedding', 'Commercial Shoot', 'Short-Form Reels'].map(tpl => `
+              <button onclick="applyQuoteTemplate('${tpl}')" class="px-3.5 py-1.5 rounded border text-xs ${state.selectedQuoteTemplate===tpl ? 'bg-champagne/15 border-champagne text-gold' : 'border-borderline text-muted hover:text-ivory'}">${tpl} Template</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-luxury rounded-md p-5 space-y-5 text-xs">
+              <div class="flex items-center justify-between">
+                <h3 class="font-editorial text-lg text-ivory">Service Line Items</h3>
+                <button onclick="addQuoteItem()" class="px-3 py-1.5 rounded border border-champagne/50 text-gold hover:bg-champagne/10 text-[11px]">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                  <thead class="text-[10px] uppercase tracking-wider text-muted border-b border-borderline">
+                    <tr><th class="py-2 pr-2">Description</th><th class="py-2 px-2 w-20">Qty/Days</th><th class="py-2 px-2 w-28">Rate (₹)</th><th class="py-2 px-2 text-right w-28">Amount</th><th class="py-2 pl-2 w-8"></th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderline/60">
+                    ${q.items.map(it => `
+                      <tr>
+                        <td class="py-2 pr-2"><input value="${it.desc}" onchange="updateQuoteItem(${it.id}, 'desc', this.value)" class="w-full bg-obsidian border border-borderline rounded px-2.5 py-1.5 text-ivory focus:border-champagne/60 focus:outline-none" /></td>
+                        <td class="py-2 px-2"><input type="number" min="1" value="${it.qty}" onchange="updateQuoteItem(${it.id}, 'qty', this.value)" class="w-full bg-obsidian border border-borderline rounded px-2 py-1.5 text-ivory tnum" /></td>
+                        <td class="py-2 px-2"><input type="number" min="0" value="${it.rate}" onchange="updateQuoteItem(${it.id}, 'rate', this.value)" class="w-full bg-obsidian border border-borderline rounded px-2 py-1.5 text-ivory tnum" /></td>
+                        <td class="py-2 px-2 text-right tnum text-champagne font-medium">${fmtINR(it.qty * it.rate)}</td>
+                        <td class="py-2 pl-2 text-right"><button onclick="removeQuoteItem(${it.id})" class="text-muted hover:text-[#e67878]" title="Remove row">✕</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-borderline">
+                <div>
+                  <label class="block text-muted mb-1">Travel & Stay (₹)</label>
+                  <input type="number" value="${q.travel}" onchange="state.quoteConfig.travel=Number(this.value)||0; renderView();" class="w-full bg-obsidian border border-borderline rounded px-2.5 py-1.5 text-ivory tnum" />
+                </div>
+                <div>
+                  <label class="block text-muted mb-1">Add-Ons (₹)</label>
+                  <input type="number" value="${q.addons}" onchange="state.quoteConfig.addons=Number(this.value)||0; renderView();" class="w-full bg-obsidian border border-borderline rounded px-2.5 py-1.5 text-ivory tnum" />
+                </div>
+                <div>
+                  <label class="block text-muted mb-1">Discount (${q.discountType==='pct'?'%':'₹'})</label>
+                  <div class="flex gap-1">
+                    <select onchange="state.quoteConfig.discountType=this.value; renderView();" class="bg-obsidian border border-borderline rounded px-1.5 py-1.5 text-champagne">
+                      <option value="flat" ${q.discountType==='flat'?'selected':''}>₹</option>
+                      <option value="pct" ${q.discountType==='pct'?'selected':''}>%</option>
+                    </select>
+                    <input type="number" value="${q.discountValue}" onchange="state.quoteConfig.discountValue=Number(this.value)||0; renderView();" class="w-full bg-obsidian border border-borderline rounded px-2 py-1.5 text-ivory tnum" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-muted mb-1">GST Rate</label>
+                  <select onchange="state.quoteConfig.gstPct=Number(this.value); renderView();" class="w-full bg-obsidian border border-borderline rounded px-2.5 py-1.5 text-ivory">
+                    ${[0, 5, 12, 18].map(g => `<option value="${g}" ${q.gstPct===g?'selected':''}>${g}% GST</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <div class="flex justify-between text-muted mb-1"><span>Booking Advance Percentage</span><span class="text-gold font-semibold tnum">${q.advancePct}%</span></div>
+                <input type="range" min="10" max="100" step="5" value="${q.advancePct}" oninput="state.quoteConfig.advancePct=Number(this.value); renderView();" class="w-full accent-[#C9A96E]" />
+              </div>
+            </div>
+
+            <div class="card-luxury rounded-md p-5 flex flex-col justify-between space-y-5 text-xs">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-champagne">Live Calculation · ${state.selectedQuoteTemplate}</p>
+                <div class="mt-4 space-y-2 border-b border-borderline pb-4">
+                  <div class="flex justify-between"><span class="text-muted">Line Items</span><span class="text-ivory tnum">${fmtINR(t.lineTotal)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Travel & Add-Ons</span><span class="text-ivory tnum">${fmtINR(Number(q.travel)+Number(q.addons))}</span></div>
+                  <div class="flex justify-between font-medium"><span class="text-ivory">Subtotal</span><span class="text-ivory tnum">${fmtINR(t.subtotal)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Discount</span><span class="text-[#58c48d] tnum">- ${fmtINR(t.discountAmt)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Taxable Amount</span><span class="text-ivory tnum">${fmtINR(t.taxable)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">GST (${q.gstPct}%)</span><span class="text-ivory tnum">+ ${fmtINR(t.gstAmt)}</span></div>
+                </div>
+                <div class="flex justify-between items-baseline mt-4">
+                  <span class="text-ivory font-medium">Grand Total</span>
+                  <span class="font-editorial text-3xl text-gold tnum">${fmtINR(t.grandTotal)}</span>
+                </div>
+                <div class="mt-4 p-3 rounded bg-obsidian border border-borderline space-y-1.5">
+                  <div class="flex justify-between"><span class="text-muted">Advance Due (${q.advancePct}%)</span><span class="text-gold tnum font-semibold">${fmtINR(t.advance)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Balance Due</span><span class="text-ivory tnum">${fmtINR(t.balance)}</span></div>
+                </div>
+              </div>
+              <button onclick="openQuotePDFPreview()" class="w-full py-2.5 rounded bg-champagne text-obsidian font-semibold hover:bg-gold">Open Printable Quotation</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openQuotePDFPreview() {
+      const q = state.quoteConfig;
+      const t = computeQuoteTotals();
+      openModal(`
+        <div id="printable-quote-sheet" class="p-8 bg-obsidian text-ivory border border-gold/40 m-2 rounded">
+          <div class="flex items-start justify-between border-b border-borderline pb-5">
+            <div>
+              <div class="font-editorial text-2xl tracking-[0.22em] text-ivory">STORY TELLER</div>
+              <div class="text-[9px] tracking-[0.28em] text-champagne uppercase mt-1">CINEMATIC · EDITORIAL · TIMELESS</div>
+              <p class="text-[11px] text-muted mt-2">Nagpur & Pune, Maharashtra · storytellerphotography.org</p>
+              <p class="text-[10px] text-amberMuted mt-1">DEMO QUOTATION — FICTIONAL SAMPLE DATA</p>
+            </div>
+            <div class="text-right text-xs">
+              <p class="text-champagne font-mono font-semibold">QT-2027-409</p>
+              <p class="text-muted mt-1">Template: ${state.selectedQuoteTemplate}</p>
+              <p class="text-muted mt-0.5">Date: 23 Dec 2026</p>
+            </div>
+          </div>
+          <table class="w-full text-xs text-left my-5 border-b border-borderline">
+            <thead class="text-[10px] uppercase text-muted border-b border-borderline">
+              <tr><th class="py-2">Deliverable / Service</th><th class="py-2 text-center">Qty</th><th class="py-2 text-right">Rate</th><th class="py-2 text-right">Amount</th></tr>
+            </thead>
+            <tbody class="divide-y divide-borderline/60">
+              ${q.items.map(it => `<tr><td class="py-2.5">${it.desc}</td><td class="py-2.5 text-center tnum">${it.qty}</td><td class="py-2.5 text-right tnum">${fmtINR(it.rate)}</td><td class="py-2.5 text-right tnum">${fmtINR(it.qty*it.rate)}</td></tr>`).join('')}
+              ${Number(q.travel)>0 ? `<tr><td class="py-2 text-muted">Travel & Accommodation</td><td class="py-2 text-center">-</td><td class="py-2 text-right">-</td><td class="py-2 text-right tnum">${fmtINR(q.travel)}</td></tr>` : ''}
+              ${Number(q.addons)>0 ? `<tr><td class="py-2 text-muted">Additional Add-Ons</td><td class="py-2 text-center">-</td><td class="py-2 text-right">-</td><td class="py-2 text-right tnum">${fmtINR(q.addons)}</td></tr>` : ''}
+            </tbody>
+          </table>
+          <div class="flex flex-col sm:flex-row justify-between gap-6">
+            <div class="text-[11px] text-muted space-y-1 max-w-xs">
+              <p class="text-ivory font-medium uppercase text-[10px] tracking-wider">Payment Terms</p>
+              <p>• ${q.advancePct}% advance to block shoot dates (${fmtINR(t.advance)}).</p>
+              <p>• Remaining balance (${fmtINR(t.balance)}) due prior to final delivery.</p>
+              <p>• Valid for 14 days from issue date.</p>
+            </div>
+            <div class="text-xs space-y-1.5 min-w-[220px]">
+              <div class="flex justify-between"><span class="text-muted">Subtotal</span><span class="tnum">${fmtINR(t.subtotal)}</span></div>
+              <div class="flex justify-between text-[#58c48d]"><span>Discount</span><span class="tnum">- ${fmtINR(t.discountAmt)}</span></div>
+              <div class="flex justify-between"><span class="text-muted">GST (${q.gstPct}%)</span><span class="tnum">+ ${fmtINR(t.gstAmt)}</span></div>
+              <div class="flex justify-between items-baseline border-t border-borderline pt-2 mt-2">
+                <span class="font-medium text-ivory">Grand Total</span>
+                <span class="font-editorial text-2xl text-gold tnum">${fmtINR(t.grandTotal)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end gap-2 no-print">
+            <button onclick="closeModal()" class="px-4 py-2 rounded border border-borderline text-xs text-muted hover:text-ivory">Close</button>
+            <button onclick="window.print()" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Print / Save as PDF</button>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openDrawer(html) {
+      const overlay = document.getElementById('drawer-overlay');
+      document.getElementById('drawer-panel').innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeDrawer() {
+      const overlay = document.getElementById('drawer-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openQuickAddModal() {
+      openModal(`
+        <div class="p-5 border-b border-borderline flex items-center justify-between">
+          <div>
+            <h3 class="font-editorial text-lg text-ivory">New Studio Enquiry</h3>
+            <p class="text-xs text-muted">Add a wedding, family, or commercial lead to the pipeline.</p>
+          </div>
+          <button onclick="closeModal()" class="text-muted hover:text-ivory p-1">${icon('check', 'hidden')}✕</button>
+        </div>
+        <form onsubmit="submitNewEnquiry(event)" class="p-5 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-muted mb-1">Client / Brand Name *</label>
+              <input name="client" required placeholder="e.g. Riya & Aditya" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-muted mb-1">Category *</label>
+              <select name="category" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none">
+                <option>Wedding</option><option>Pre-Wedding</option><option>Commercial</option>
+                <option>Maternity</option><option>Birthday</option><option>Engagement</option>
+                <option>Drone</option><option>Reels</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-muted mb-1">Event Location</label>
+              <input name="location" value="Nagpur" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-muted mb-1">Estimated Budget (₹)</label>
+              <input name="budget" type="number" value="120000" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory tnum focus:border-champagne/60 focus:outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-muted mb-1">Event Date</label>
+              <input name="date" type="date" value="2027-02-20" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-muted mb-1">Phone</label>
+              <input name="phone" value="+91 98230 00000" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-muted mb-1">Requirements / Notes</label>
+            <textarea name="notes" rows="2" placeholder="Deliverables, shoot days, special requests..." class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60 focus:outline-none"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-borderline">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded border border-borderline text-muted hover:text-ivory">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold hover:bg-gold">Save Enquiry</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewEnquiry(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.enquiries.unshift({
+        id: 'ENQ-' + (1056 + state.enquiries.length),
+        client: fd.get('client'),
+        phone: fd.get('phone') || '+91 98230 00000',
+        email: 'client@demo.in',
+        source: 'Studio OS',
+        category: fd.get('category'),
+        date: fd.get('date') || '2027-02-20',
+        location: fd.get('location') || 'Nagpur',
+        budget: Number(fd.get('budget')) || 100000,
+        status: 'New',
+        followUp: '2026-12-27',
+        notes: fd.get('notes') || 'Added via Quick Add modal.',
+        history: ['Just now: Enquiry logged in Studio OS.'],
+      });
+      closeModal();
+      showToast('New enquiry added to pipeline.');
+      if (state.currentView === 'enquiries' || state.currentView === 'dashboard') renderView();
+    }
+
+    // =========================================================================
+    // VIEW RENDERERS
+    // =========================================================================
+    function renderView() {
+      const container = document.getElementById('main-content');
+      switch (state.currentView) {
+        case 'dashboard': container.innerHTML = viewDashboard(); initRevenueChart(); break;
+        case 'enquiries': container.innerHTML = viewEnquiries(); break;
+        case 'clients': container.innerHTML = viewClients(); break;
+        case 'quotations': container.innerHTML = viewQuotations(); break;
+        case 'bookings': container.innerHTML = viewBookings(); break;
+        case 'projects': container.innerHTML = viewProjects(); break;
+        case 'calendar': container.innerHTML = viewCalendar(); break;
+        case 'team': container.innerHTML = viewTeam(); break;
+        case 'editing': container.innerHTML = viewEditing(); break;
+        case 'commercial': container.innerHTML = viewCommercial(); break;
+        case 'galleries': container.innerHTML = viewGalleries(); break;
+        case 'approvals': container.innerHTML = viewApprovals(); break;
+        case 'deliveries': container.innerHTML = viewDeliveries(); break;
+        case 'finance': container.innerHTML = viewFinance(); initCategoryChart(); break;
+        case 'reports': container.innerHTML = viewFinance(); initCategoryChart(); break;
+        case 'settings': container.innerHTML = viewSettings(); break;
+        case 'access': container.innerHTML = viewAccess(); break;
+        default: container.innerHTML = viewDashboard(); initRevenueChart();
+      }
+    }
+
+    function pageHeader(eyebrow, title, subtitle, rightHtml = '') {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="text-[10px] font-semibold tracking-[0.24em] text-champagne uppercase mb-1.5">${eyebrow}</p>
+            <h1 class="font-editorial text-2xl sm:text-3xl text-ivory font-medium leading-tight">${title}</h1>
+            <p class="text-xs text-muted mt-1.5">${subtitle}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">${rightHtml}</div>
+        </div>
+      `;
+    }
+
+    // 1. MAIN DASHBOARD
+    function viewDashboard() {
+      const kpis = [
+        { label: 'Total Enquiries', val: '48', sub: '+6 this week' },
+        { label: 'Confirmed Bookings', val: '19', sub: '39.5% conversion' },
+        { label: 'Active Projects', val: '14', sub: '8 Weddings · 6 Brand' },
+        { label: 'Upcoming Shoots', val: '7', sub: 'Next: 08 Jan (Pune)' },
+        { label: 'Pending Approvals', val: '5', sub: '2 client galleries' },
+        { label: 'Pending Deliveries', val: '4', sub: '1 album in print' },
+        { label: 'Outstanding Payments', val: '₹4.85L', sub: 'Across 6 invoices' },
+        { label: 'Monthly Revenue', val: '₹12.40L', sub: '+18% vs last month', gold: true },
+      ];
+      return `
+        <section class="view-section space-y-6">
+          ${pageHeader(
+            'STUDIO OVERVIEW · DECEMBER 2026',
+            'Every project. Every frame. Every detail.',
+            'Real-time operational pulse across Nagpur & Pune shoots, bookings, and post-production.',
+            `<button onclick="navigate('quotations')" class="px-3.5 py-2 rounded border border-borderline bg-graphite text-xs text-ivory hover:border-champagne/50 transition-colors">New Quotation</button>
+             <button onclick="openQuickAddModal()" class="px-3.5 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold transition-colors">+ New Enquiry</button>`
+          )}
+
+          <!-- 8 KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            ${kpis.map(k => `
+              <div class="card-luxury rounded-md p-4">
+                <p class="text-[11px] uppercase tracking-wider text-muted">${k.label}</p>
+                <p class="font-editorial text-2xl sm:text-3xl tnum mt-2 ${k.gold ? 'text-gold' : 'text-ivory'}">${k.val}</p>
+                <p class="text-[11px] text-champagne/80 mt-1.5">${k.sub}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Revenue Chart + Pipeline Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-luxury rounded-md p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-editorial text-lg text-ivory">Monthly Revenue Overview</h2>
+                  <p class="text-xs text-muted">FY 2026–27 collected & billed revenue (in ₹ Lakhs)</p>
+                </div>
+                <span class="text-[10px] px-2.5 py-1 rounded border border-champagne/30 bg-champagne/10 text-champagne uppercase tracking-wider">INR ₹</span>
+              </div>
+              <div class="h-60 relative">
+                <canvas id="revenueChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card-luxury rounded-md p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="font-editorial text-lg text-ivory mb-1">Project Pipeline</h2>
+                <p class="text-xs text-muted mb-4">Active deliverables across 8 studio stages.</p>
+                <div class="space-y-3 text-xs">
+                  ${[
+                    ['Confirmed', 4, 'bg-champagne', 55],
+                    ['Shoot Scheduled', 3, 'bg-gold', 42],
+                    ['Editing / Culling', 4, 'bg-amberMuted', 65],
+                    ['Client Review', 2, 'bg-[#58c48d]', 35],
+                    ['Delivered (Dec)', 6, 'bg-emeraldMuted', 85],
+                  ].map(([lbl, cnt, col, pct]) => `
+                    <div>
+                      <div class="flex justify-between mb-1">
+                        <span class="text-ivory">${lbl}</span>
+                        <span class="text-muted tnum">${cnt} projects</span>
+                      </div>
+                      <div class="h-1.5 w-full bg-surface rounded-full overflow-hidden">
+                        <div class="h-full ${col} rounded-full" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <button onclick="navigate('projects')" class="mt-5 w-full py-2 rounded border border-borderline text-xs text-champagne hover:border-champagne/50 transition-colors">Open Kanban Board →</button>
+            </div>
+          </div>
+
+          <!-- Recent Enquiries + Upcoming Shoots + Team/Tasks -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-luxury rounded-md overflow-hidden">
+              <div class="p-4 sm:p-5 border-b border-borderline flex items-center justify-between">
+                <h2 class="font-editorial text-lg text-ivory">Recent Enquiries</h2>
+                <button onclick="navigate('enquiries')" class="text-xs text-champagne hover:text-gold">View all →</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                    <tr><th class="px-4 py-3">Client</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">City</th><th class="px-4 py-3 text-right">Budget</th><th class="px-4 py-3">Status</th></tr>
+                  </thead>
+                  <tbody class="divide-y divide-borderline">
+                    ${state.enquiries.slice(0, 5).map(e => `
+                      <tr onclick="openEnquiryDrawer('${e.id}')" class="hover:bg-surface/60 cursor-pointer transition-colors">
+                        <td class="px-4 py-3 font-medium text-ivory">${e.client}</td>
+                        <td class="px-4 py-3 text-muted">${e.category}</td>
+                        <td class="px-4 py-3 text-muted">${e.location}</td>
+                        <td class="px-4 py-3 text-right tnum text-ivory">${fmtINR(e.budget)}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] font-medium ${badgeClass(e.status)}">${e.status}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="card-luxury rounded-md p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="font-editorial text-base text-ivory">Upcoming Shoots</h2>
+                  <button onclick="navigate('calendar')" class="text-[11px] text-champagne">Calendar</button>
+                </div>
+                <div class="space-y-3 text-xs">
+                  ${[
+                    ['08 Jan', 'Studio Reel Pack', 'Pune · 10:00 AM', 'Reels'],
+                    ['10 Jan', 'Priya Kulkarni', 'Pune · 06:30 AM', 'Maternity'],
+                    ['14 Jan', 'Aarti & Rohan', 'Nagpur · 08:00 AM', 'Wedding'],
+                    ['18 Jan', 'Veda Botanicals', 'Pune · 09:00 AM', 'Commercial'],
+                  ].map(([d, n, meta, c]) => `
+                    <div class="flex items-center justify-between border-b border-borderline/60 pb-2.5 last:border-0 last:pb-0">
+                      <div class="flex items-center gap-3">
+                        <span class="px-2 py-1 rounded bg-surface border border-borderline text-[10px] font-semibold text-gold shrink-0">${d}</span>
+                        <div><p class="text-ivory font-medium">${n}</p><p class="text-[10px] text-muted">${meta}</p></div>
+                      </div>
+                      <span class="text-[10px] text-champagne">${c}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="card-luxury rounded-md p-5">
+                <h2 class="font-editorial text-base text-ivory mb-3">Priority Tasks</h2>
+                <div class="space-y-2.5 text-xs">
+                  <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-0.5 accent-[#C9A96E]" /><span class="text-ivory">Follow up with Sneha & Karan (Lonavala quote)</span></label>
+                  <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" class="mt-0.5 accent-[#C9A96E]" /><span class="text-ivory">Resolve Kabir drone conflict on 18 Jan</span></label>
+                  <label class="flex items-start gap-2.5 cursor-pointer"><input type="checkbox" checked class="mt-0.5 accent-[#C9A96E]" /><span class="text-muted line-through">Verify NAS backup for Aarav's 1st Birthday</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function initRevenueChart() {
+      const ctx = document.getElementById('revenueChart');
+      if (!ctx) return;
+      if (state.revenueChartInstance) state.revenueChartInstance.destroy();
+      state.revenueChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+          datasets: [{
+            label: 'Revenue (₹ Lakhs)',
+            data: [6.8, 7.4, 9.1, 10.5, 11.2, 12.4],
+            backgroundColor: 'rgba(201, 169, 110, 0.78)',
+            hoverBackgroundColor: '#D4AF37',
+            borderRadius: 3,
+            barPercentage: 0.55,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9A9AA4', font: { size: 11 } } },
+            y: { grid: { color: '#26262E' }, ticks: { color: '#9A9AA4', font: { size: 11 }, callback: v => '₹' + v + 'L' } },
+          },
+        },
+      });
+    }
+
+    // 2. ENQUIRY MANAGEMENT
+    function viewEnquiries() {
+      const statuses = ['All', 'New', 'Contacted', 'Discussion', 'Quotation Sent', 'Negotiation', 'Confirmed', 'Lost'];
+      const categories = ['All', 'Wedding', 'Pre-Wedding', 'Commercial', 'Maternity', 'Birthday', 'Engagement', 'Reels'];
+      const filtered = state.enquiries.filter(e =>
+        (state.enquiryStatusFilter === 'All' || e.status === state.enquiryStatusFilter) &&
+        (state.enquiryCategoryFilter === 'All' || e.category === state.enquiryCategoryFilter)
+      );
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'BUSINESS · CRM',
+            'Enquiry Management',
+            'Track wedding, family, and commercial enquiries from first WhatsApp message to confirmation.',
+            `<button onclick="openQuickAddModal()" class="px-3.5 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">+ Add Enquiry</button>`
+          )}
+          <!-- Filters -->
+          <div class="card-luxury rounded-md p-3.5 flex flex-wrap items-center gap-3 text-xs">
+            <div class="flex flex-wrap gap-1.5">
+              ${statuses.map(s => `
+                <button onclick="state.enquiryStatusFilter='${s}'; renderView();" class="px-2.5 py-1 rounded border transition-colors ${state.enquiryStatusFilter===s ? 'bg-champagne/15 border-champagne/50 text-gold' : 'border-borderline text-muted hover:text-ivory'}">${s}</button>
+              `).join('')}
+            </div>
+            <select onchange="state.enquiryCategoryFilter=this.value; renderView();" class="ml-auto bg-obsidian border border-borderline rounded px-2.5 py-1.5 text-ivory focus:outline-none">
+              ${categories.map(c => `<option ${state.enquiryCategoryFilter===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <!-- Table -->
+          <div class="card-luxury rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                  <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Client / Brand</th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Event Date</th><th class="px-4 py-3">Location</th><th class="px-4 py-3 text-right">Budget</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Follow-Up</th></tr>
+                </thead>
+                <tbody class="divide-y divide-borderline">
+                  ${filtered.map(e => `
+                    <tr onclick="openEnquiryDrawer('${e.id}')" class="hover:bg-surface/60 cursor-pointer transition-colors">
+                      <td class="px-4 py-3 text-champagne font-mono text-[11px]">${e.id}</td>
+                      <td class="px-4 py-3 font-medium text-ivory">${e.client}<div class="text-[10px] text-muted font-normal">${e.source}</div></td>
+                      <td class="px-4 py-3 text-ivory">${e.category}</td>
+                      <td class="px-4 py-3 text-muted tnum">${e.date}</td>
+                      <td class="px-4 py-3 text-muted">${e.location}</td>
+                      <td class="px-4 py-3 text-right tnum text-ivory font-medium">${fmtINR(e.budget)}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(e.status)}">${e.status}</span></td>
+                      <td class="px-4 py-3 text-muted tnum">${e.followUp}</td>
+                    </tr>
+                  `).join('') || `<tr><td colspan="8" class="px-4 py-8 text-center text-muted">No enquiries match this filter.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openEnquiryDrawer(id) {
+      const e = state.enquiries.find(x => x.id === id);
+      if (!e) return;
+      openDrawer(`
+        <div class="p-5 border-b border-borderline flex items-start justify-between">
+          <div>
+            <span class="text-[10px] font-mono text-champagne">${e.id}</span>
+            <h2 class="font-editorial text-2xl text-ivory mt-0.5">${e.client}</h2>
+            <p class="text-xs text-muted mt-1">${e.category} · ${e.location} · Event: ${e.date}</p>
+          </div>
+          <button onclick="closeDrawer()" class="text-muted hover:text-ivory p-1">✕</button>
+        </div>
+        <div class="p-5 space-y-5 text-xs flex-1">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded bg-obsidian border border-borderline"><p class="text-muted text-[10px] uppercase">Budget</p><p class="text-base font-editorial text-gold tnum mt-1">${fmtINR(e.budget)}</p></div>
+            <div class="p-3 rounded bg-obsidian border border-borderline"><p class="text-muted text-[10px] uppercase">Status</p><p class="mt-1.5"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(e.status)}">${e.status}</span></p></div>
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-[10px] uppercase tracking-wider text-muted">Contact Details</p>
+            <p class="text-ivory">${e.phone} · ${e.email}</p>
+            <p class="text-muted">Source: ${e.source} · Follow-up: ${e.followUp}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-1.5">Requirements</p>
+            <p class="p-3 rounded bg-surface/50 border border-borderline text-ivory leading-relaxed">${e.notes}</p>
+          </div>
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Communication History</p>
+            <div class="space-y-2 border-l border-champagne/30 pl-3">
+              ${e.history.map(h => `<p class="text-ivory/90">${h}</p>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="p-4 border-t border-borderline flex items-center justify-between gap-2">
+          <button onclick="closeDrawer(); navigate('quotations');" class="flex-1 py-2.5 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Convert to Quotation</button>
+          <button onclick="showToast('Follow-up reminder scheduled.'); closeDrawer();" class="px-4 py-2.5 rounded border border-borderline text-xs text-ivory hover:border-champagne/50">Remind Me</button>
+        </div>
+      `);
+    }
+
+    // 3. CLIENTS DIRECTORY
+    function viewClients() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('BUSINESS · DIRECTORY', 'Clients & Profiles', 'Wedding families, repeat patrons, and commercial brand accounts.')}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.clients.map(c => `
+              <div class="card-luxury rounded-md p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 class="font-editorial text-lg text-ivory">${c.name}</h3>
+                      <p class="text-[11px] text-champagne mt-0.5">${c.type} · ${c.city}</p>
+                    </div>
+                    <span class="text-[10px] font-mono text-muted">${c.id}</span>
+                  </div>
+                  <p class="text-xs text-muted mt-3 leading-relaxed">${c.notes}</p>
+                  <div class="mt-3 pt-3 border-t border-borderline/70 grid grid-cols-2 gap-2 text-xs">
+                    <div><p class="text-[10px] text-muted">Total Spend</p><p class="text-ivory font-medium tnum">${fmtINR(c.totalSpend)}</p></div>
+                    <div><p class="text-[10px] text-muted">Paid to Date</p><p class="text-[#58c48d] font-medium tnum">${fmtINR(c.paid)}</p></div>
+                  </div>
+                </div>
+                <button onclick="showToast('Opened profile for ${c.name}')" class="w-full py-2 rounded border border-borderline text-xs text-champagne hover:border-champagne/50">View Linked Projects (${c.projects.length})</button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // 4. QUOTATION BUILDER
+    function viewQuotations() {
+      const q = state.quoteConfig;
+      const base = Object.values(q.services).reduce((sum, s) => sum + (s.checked ? s.price : 0), 0);
+      const subtotal = base + (q.days > 1 ? (q.days - 1) * 20000 : 0) + Number(q.travel);
+      const total = Math.max(0, subtotal - Number(q.discount));
+      const advance = Math.round(total * (q.advancePct / 100));
+
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'BUSINESS · PROPOSALS',
+            'Custom Quotation Builder',
+            'Internal proposal generator complementing your public website quotation calculator.',
+            `<button onclick="openQuotePDFPreview(${subtotal}, ${total}, ${advance})" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Preview PDF Quote</button>`
+          )}
+
+          <div class="flex flex-wrap gap-2">
+            ${['Wedding', 'Commercial Shoot', 'Short-Form Reels'].map(t => `
+              <button onclick="state.selectedQuoteTemplate='${t}'; renderView();" class="px-3.5 py-1.5 rounded border text-xs ${state.selectedQuoteTemplate===t ? 'bg-champagne/15 border-champagne text-gold' : 'border-borderline text-muted hover:text-ivory'}">${t} Template</button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-luxury rounded-md p-5 space-y-5 text-xs">
+              <div>
+                <h3 class="font-editorial text-lg text-ivory mb-3">Select Deliverables & Services</h3>
+                <div class="space-y-2.5">
+                  ${Object.entries(q.services).map(([k, s]) => `
+                    <label class="flex items-center justify-between p-3 rounded bg-obsidian border border-borderline cursor-pointer hover:border-champagne/40">
+                      <span class="flex items-center gap-3">
+                        <input type="checkbox" ${s.checked?'checked':''} onchange="state.quoteConfig.services['${k}'].checked=this.checked; renderView();" class="accent-[#C9A96E]" />
+                        <span class="text-ivory font-medium">${s.label}</span>
+                      </span>
+                      <span class="tnum text-champagne">${fmtINR(s.price)}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-borderline">
+                <div>
+                  <label class="block text-muted mb-1">Shoot Days</label>
+                  <div class="flex items-center gap-2">
+                    <button onclick="if(state.quoteConfig.days>1){state.quoteConfig.days--; renderView();}" class="px-3 py-1.5 rounded border border-borderline bg-obsidian text-ivory">-</button>
+                    <span class="px-3 font-semibold text-ivory tnum">${q.days}</span>
+                    <button onclick="state.quoteConfig.days++; renderView();" class="px-3 py-1.5 rounded border border-borderline bg-obsidian text-ivory">+</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-muted mb-1">Travel & Stay (₹)</label>
+                  <input type="number" value="${q.travel}" onchange="state.quoteConfig.travel=Number(this.value)||0; renderView();" class="w-full bg-obsidian border border-borderline rounded px-3 py-1.5 text-ivory tnum" />
+                </div>
+                <div>
+                  <label class="block text-muted mb-1">Discount (₹)</label>
+                  <input type="number" value="${q.discount}" onchange="state.quoteConfig.discount=Number(this.value)||0; renderView();" class="w-full bg-obsidian border border-borderline rounded px-3 py-1.5 text-ivory tnum" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card-luxury rounded-md p-5 flex flex-col justify-between space-y-5 text-xs">
+              <div>
+                <p class="text-[10px] uppercase tracking-[0.2em] text-champagne">Live Summary · ${state.selectedQuoteTemplate}</p>
+                <div class="mt-4 space-y-2.5 border-b border-borderline pb-4">
+                  <div class="flex justify-between"><span class="text-muted">Selected Services</span><span class="text-ivory tnum">${fmtINR(base)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Extra Shoot Day(s)</span><span class="text-ivory tnum">${fmtINR(q.days > 1 ? (q.days - 1) * 20000 : 0)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Travel (Nagpur → Venue)</span><span class="text-ivory tnum">${fmtINR(q.travel)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Studio Discount</span><span class="text-[#58c48d] tnum">- ${fmtINR(q.discount)}</span></div>
+                </div>
+                <div class="flex justify-between items-baseline mt-4">
+                  <span class="text-ivory font-medium">Grand Total</span>
+                  <span class="font-editorial text-3xl text-gold tnum">${fmtINR(total)}</span>
+                </div>
+                <div class="mt-4 p-3 rounded bg-obsidian border border-borderline space-y-1.5">
+                  <div class="flex justify-between"><span class="text-muted">Booking Advance (${q.advancePct}%)</span><span class="text-ivory tnum font-medium">${fmtINR(advance)}</span></div>
+                  <div class="flex justify-between"><span class="text-muted">Balance on Shoot Week</span><span class="text-ivory tnum">${fmtINR(total - advance)}</span></div>
+                </div>
+              </div>
+              <button onclick="openQuotePDFPreview(${subtotal}, ${total}, ${advance})" class="w-full py-2.5 rounded bg-champagne text-obsidian font-semibold hover:bg-gold">Generate PDF Preview</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openQuotePDFPreview(subtotal, total, advance) {
+      const selected = Object.values(state.quoteConfig.services).filter(s => s.checked);
+      openModal(`
+        <div class="p-8 bg-obsidian text-ivory border border-gold/40 m-2 rounded">
+          <div class="flex items-start justify-between border-b border-borderline pb-5">
+            <div>
+              <div class="font-editorial text-xl tracking-[0.22em] text-ivory">STORY TELLER</div>
+              <div class="text-[9px] tracking-[0.28em] text-champagne uppercase mt-1">CINEMATIC · EDITORIAL · TIMELESS</div>
+              <p class="text-[11px] text-muted mt-2">Nagpur & Pune, Maharashtra · storytellerphotography.org</p>
+            </div>
+            <div class="text-right text-xs">
+              <p class="text-champagne font-mono">QT-2027-409</p>
+              <p class="text-muted mt-1">Template: ${state.selectedQuoteTemplate}</p>
+            </div>
+          </div>
+          <div class="py-5 space-y-2 text-xs border-b border-borderline">
+            ${selected.map(s => `<div class="flex justify-between"><span>${s.label}</span><span class="tnum">${fmtINR(s.price)}</span></div>`).join('')}
+            <div class="flex justify-between text-muted"><span>Travel & Extra Days</span><span class="tnum">${fmtINR(subtotal - selected.reduce((a,b)=>a+b.price,0))}</span></div>
+            <div class="flex justify-between text-[#58c48d]"><span>Studio Discount</span><span class="tnum">- ${fmtINR(state.quoteConfig.discount)}</span></div>
+          </div>
+          <div class="pt-5 flex justify-between items-baseline">
+            <div class="text-xs text-muted">Advance to Confirm: <span class="text-ivory font-medium tnum">${fmtINR(advance)}</span></div>
+            <div class="text-right">
+              <p class="text-[10px] uppercase text-muted">Total Investment</p>
+              <p class="font-editorial text-3xl text-gold tnum">${fmtINR(total)}</p>
+            </div>
+          </div>
+          <div class="mt-6 flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded border border-borderline text-xs text-muted hover:text-ivory">Close</button>
+            <button onclick="showToast('Quotation PDF downloaded (demo).'); closeModal();" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Download PDF</button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    // 5. BOOKINGS REGISTER
+    function viewBookings() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('BUSINESS · CONFIRMED', 'Confirmed Bookings', 'Signed contracts, advances received, and remaining balances.')}
+          <div class="card-luxury rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                  <tr><th class="px-4 py-3">Project</th><th class="px-4 py-3">Event Date</th><th class="px-4 py-3">City</th><th class="px-4 py-3 text-right">Total</th><th class="px-4 py-3 text-right">Advance Paid</th><th class="px-4 py-3 text-right">Balance</th><th class="px-4 py-3">Contract</th></tr>
+                </thead>
+                <tbody class="divide-y divide-borderline">
+                  ${state.projects.map(p => `
+                    <tr class="hover:bg-surface/60">
+                      <td class="px-4 py-3 font-medium text-ivory">${p.name}</td>
+                      <td class="px-4 py-3 text-muted tnum">${p.date}</td>
+                      <td class="px-4 py-3 text-muted">${p.location}</td>
+                      <td class="px-4 py-3 text-right tnum text-ivory">${fmtINR(p.budget)}</td>
+                      <td class="px-4 py-3 text-right tnum text-[#58c48d]">${fmtINR(p.paid)}</td>
+                      <td class="px-4 py-3 text-right tnum ${p.budget-p.paid>0?'text-amberMuted':'text-muted'}">${fmtINR(p.budget - p.paid)}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass('Confirmed')}">Signed</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 6. PROJECTS KANBAN BOARD
+    function viewProjects() {
+      const cols = ['Confirmed', 'Planning', 'Shoot Scheduled', 'Shoot Completed', 'Editing', 'Client Review', 'Approved', 'Delivered'];
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('OPERATIONS · KANBAN', 'Project Management Board', 'Track every shoot from confirmation through final delivery. Click any card for details.')}
+          <div class="flex gap-3 overflow-x-auto pb-4">
+            ${cols.map(col => {
+              const items = state.projects.filter(p => p.status === col);
+              return `
+                <div class="w-64 shrink-0 bg-graphite border border-borderline rounded-md p-3 flex flex-col gap-3">
+                  <div class="flex items-center justify-between border-b border-borderline pb-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-ivory">${col}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface text-champagne">${items.length}</span>
+                  </div>
+                  <div class="space-y-2.5 min-h-[120px]">
+                    ${items.map(p => `
+                      <div onclick="openProjectDrawer('${p.id}')" class="p-3 rounded bg-obsidian border border-borderline hover:border-champagne/50 cursor-pointer transition-colors">
+                        <span class="text-[9px] uppercase tracking-wider text-champagne">${p.category}</span>
+                        <h4 class="text-xs font-medium text-ivory mt-1">${p.name}</h4>
+                        <p class="text-[10px] text-muted mt-1">${p.location} · ${p.date}</p>
+                        <div class="mt-3 flex items-center justify-between">
+                          <div class="flex -space-x-1.5">
+                            ${p.team.map(t => `<span class="w-6 h-6 rounded-full bg-surface border border-borderline text-[9px] flex items-center justify-center text-ivory">${t}</span>`).join('')}
+                          </div>
+                          <span class="text-[10px] tnum ${p.paid>=p.budget?'text-[#58c48d]':'text-amberMuted'}">${p.paid>=p.budget?'Paid':'Due'}</span>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function openProjectDrawer(id) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      const stages = ['Shoot Completed', 'Backup', 'Culling', 'Editing', 'Internal Review', 'Client Review', 'Approved'];
+      openDrawer(`
+        <div class="relative h-40 w-full bg-obsidian overflow-hidden shrink-0">
+          <img src="${p.img || ''}" onerror="this.src='${IMG_FALLBACK}'" class="w-full h-full object-cover opacity-65" alt="${p.name}" />
+          <div class="absolute inset-0 bg-gradient-to-t from-graphite via-graphite/40 to-transparent"></div>
+          <button onclick="closeDrawer()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/60 text-ivory hover:text-gold flex items-center justify-center">✕</button>
+          <div class="absolute bottom-4 left-5 right-5">
+            <span class="text-[10px] uppercase tracking-widest text-gold font-semibold">${p.category} · ${p.id}</span>
+            <h2 class="font-editorial text-2xl text-ivory mt-0.5">${p.name}</h2>
+          </div>
+        </div>
+        <div class="p-5 space-y-6 text-xs flex-1">
+          <!-- Overview & Status Switcher -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase text-muted mb-1">Project Status</label>
+              <select onchange="moveProjectStatus('${p.id}', this.value)" class="w-full bg-obsidian border border-borderline rounded px-3 py-2 text-ivory focus:border-champagne/60">
+                ${['Confirmed','Planning','Shoot Scheduled','Shoot Completed','Editing','Client Review','Approved','Delivered'].map(s => `<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="p-2.5 rounded bg-obsidian border border-borderline flex items-center justify-between">
+              <div><p class="text-[10px] text-muted">Client</p><p class="text-ivory font-medium">${p.client}</p></div>
+              <div class="text-right"><p class="text-[10px] text-muted">Location</p><p class="text-champagne">${p.location}</p></div>
+            </div>
+          </div>
+
+          <!-- Editing Progress Bar -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-champagne mb-2">Editing & Production Pipeline</p>
+            <div class="grid grid-cols-7 gap-1 mb-1.5">
+              ${stages.map((st, i) => `<div class="h-1.5 rounded-full ${i <= (p.editingStageIndex||0) ? 'bg-champagne' : 'bg-surface'}"></div>`).join('')}
+            </div>
+            <div class="flex justify-between text-[9px] text-muted">
+              <span>${stages[0]}</span>
+              <span class="text-gold font-medium">${stages[p.editingStageIndex||0]}</span>
+              <span>${stages[stages.length-1]}</span>
+            </div>
+          </div>
+
+          <!-- Shoot Schedule -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Shoot Schedule</p>
+            <div class="space-y-2">
+              ${(p.schedule || []).map(sc => `
+                <div class="p-3 rounded bg-obsidian border border-borderline flex justify-between items-center gap-2">
+                  <div><p class="text-ivory font-medium">${sc.event}</p><p class="text-[10px] text-muted mt-0.5">${sc.venue}</p></div>
+                  <div class="text-right shrink-0"><p class="text-gold tnum">${sc.day}</p><p class="text-[10px] text-muted">Call: ${sc.call} · ${sc.duration}</p></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Crew Assignments -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Crew Assignments</p>
+            <div class="grid grid-cols-2 gap-2">
+              ${Object.entries(p.crewRoles || {}).map(([role, person]) => `
+                <div class="p-2.5 rounded bg-surface/40 border border-borderline/70">
+                  <p class="text-[9px] uppercase text-champagne">${role}</p>
+                  <p class="text-ivory mt-0.5">${person}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Interactive Deliverables Checklist -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Deliverables Checklist</p>
+            <div class="space-y-2">
+              ${p.deliverables.map((d, idx) => `
+                <label class="flex items-center gap-2.5 p-2.5 rounded bg-surface/40 border border-borderline/60 cursor-pointer">
+                  <input type="checkbox" ${d.done?'checked':''} onchange="toggleDeliverable('${p.id}', ${idx}, this.checked)" class="accent-[#C9A96E]" />
+                  <span class="${d.done?'text-muted line-through':'text-ivory'}">${typeof d === 'string' ? d : d.label}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Payment Milestones -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Payment Milestones</p>
+            <div class="rounded border border-borderline overflow-hidden">
+              <table class="w-full text-[11px] text-left">
+                <tbody class="divide-y divide-borderline bg-obsidian">
+                  ${(p.milestones || []).map(m => `
+                    <tr>
+                      <td class="px-3 py-2 text-ivory">${m.label}<div class="text-[9px] text-muted">Due: ${m.due}</div></td>
+                      <td class="px-3 py-2 text-right tnum text-ivory font-medium">${fmtINR(m.amount)}</td>
+                      <td class="px-3 py-2 text-right"><span class="px-2 py-0.5 rounded border text-[9px] ${badgeClass(m.status==='Paid'?'Confirmed':'Pending')}">${m.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Log + Add Internal Note -->
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-muted mb-2">Activity History</p>
+            <div class="space-y-2 border-l border-champagne/30 pl-3 mb-3">
+              ${(p.activity || []).map(a => `<p class="text-ivory/90">${a}</p>`).join('')}
+            </div>
+            <form onsubmit="addProjectNote(event, '${p.id}')" class="flex gap-2">
+              <input name="note" required placeholder="Add internal studio note..." class="flex-1 bg-obsidian border border-borderline rounded px-3 py-1.5 text-ivory focus:border-champagne/60 focus:outline-none" />
+              <button type="submit" class="px-3 py-1.5 rounded bg-champagne text-obsidian font-semibold hover:bg-gold">Post</button>
+            </form>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleDeliverable(projectId, idx, checked) {
+      const p = state.projects.find(x => x.id === projectId);
+      if (p && p.deliverables[idx]) {
+        p.deliverables[idx].done = checked;
+        showToast('Deliverable checklist updated.');
+      }
+    }
+
+    function addProjectNote(e, projectId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const note = fd.get('note').trim();
+      const p = state.projects.find(x => x.id === projectId);
+      if (p && note) {
+        p.activity = p.activity || [];
+        p.activity.unshift('Just now: ' + note);
+        showToast('Internal note added.');
+        openProjectDrawer(projectId);
+      }
+    }
+    // 10. CLIENT GALLERIES (Internal Studio View with Realistic Photos + Launch Portal CTA)
+    function viewGalleries() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'CLIENT EXPERIENCE · GALLERIES',
+            'Client Galleries Overview',
+            'Manage private client proofing galleries or launch the separate full-screen Client Portal experience.',
+            `<button onclick="openClientPortal()" class="px-4 py-2 rounded bg-champagne text-obsidian font-semibold text-xs hover:bg-gold">Launch Full-Screen Client Portal ↗</button>`
+          )}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${state.projects.slice(0, 4).map(p => `
+              <div class="card-luxury rounded-md overflow-hidden flex flex-col">
+                <div class="h-44 relative bg-obsidian overflow-hidden">
+                  <img src="${p.img}" onerror="this.src='${IMG_FALLBACK}'" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" alt="${p.name}" />
+                  <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-black/70 border border-champagne/40 text-[9px] text-gold uppercase">PIN: 2026</span>
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-wider text-champagne">${p.category}</p>
+                    <h3 class="font-editorial text-base text-ivory mt-0.5">${p.name}</h3>
+                    <p class="text-[11px] text-muted mt-1">${p.location} · ${p.date}</p>
+                  </div>
+                  <button onclick="openClientPortal('${p.id}')" class="w-full py-2 rounded border border-champagne/40 text-xs text-gold hover:bg-champagne/10">Open in Client Portal ↗</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // 10B. DEDICATED APPROVALS MANAGEMENT SCREEN (Synchronized with Client Portal)
+    function viewApprovals() {
+      const counts = {
+        All: state.galleryPhotos.length,
+        Pending: state.galleryPhotos.filter(p => p.status === 'Pending').length,
+        Approved: state.galleryPhotos.filter(p => p.status === 'Approved').length,
+        'Revision Requested': state.galleryPhotos.filter(p => p.status === 'Revision Requested').length,
+      };
+      const filtered = state.approvalFilter === 'All'
+        ? state.galleryPhotos
+        : state.galleryPhotos.filter(p => p.status === state.approvalFilter);
+
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'CLIENT EXPERIENCE · REVIEW QUEUE',
+            'Approvals Management',
+            'Dedicated queue tracking pending reviews, approved frames, and revision requests synced with the Client Portal.',
+            `<button onclick="openClientPortal()" class="px-3.5 py-2 rounded border border-champagne/50 text-xs text-gold hover:bg-champagne/10">Open Client Portal ↗</button>`
+          )}
+
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="card-luxury rounded-md p-4">
+              <p class="text-[10px] uppercase tracking-wider text-muted">Pending Review</p>
+              <p class="font-editorial text-3xl text-amberMuted tnum mt-1">${counts['Pending']}</p>
+            </div>
+            <div class="card-luxury rounded-md p-4">
+              <p class="text-[10px] uppercase tracking-wider text-muted">Approved Assets</p>
+              <p class="font-editorial text-3xl text-[#58c48d] tnum mt-1">${counts['Approved']}</p>
+            </div>
+            <div class="card-luxury rounded-md p-4">
+              <p class="text-[10px] uppercase tracking-wider text-muted">Revisions Requested</p>
+              <p class="font-editorial text-3xl text-[#e67878] tnum mt-1">${counts['Revision Requested']}</p>
+            </div>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="flex flex-wrap gap-2">
+            ${['All', 'Pending', 'Approved', 'Revision Requested'].map(tab => `
+              <button onclick="state.approvalFilter='${tab}'; renderView();" class="px-3 py-1.5 rounded border text-xs flex items-center gap-2 ${state.approvalFilter===tab ? 'bg-champagne/15 border-champagne text-gold' : 'border-borderline text-muted hover:text-ivory'}">
+                <span>${tab}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-obsidian text-champagne">${counts[tab]}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Structured Approval Table -->
+          <div class="card-luxury rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                  <tr><th class="px-4 py-3">Asset</th><th class="px-4 py-3">Project / Client</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Client Comment</th><th class="px-4 py-3">Updated</th><th class="px-4 py-3 text-right">Actions</th></tr>
+                </thead>
+                <tbody class="divide-y divide-borderline">
+                  ${filtered.map(p => `
+                    <tr class="hover:bg-surface/60">
+                      <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                          <img src="${p.img}" onerror="this.src='${IMG_FALLBACK}'" class="w-12 h-9 object-cover rounded border border-borderline shrink-0" alt="${p.title}" />
+                          <div><p class="font-medium text-ivory">${p.title}</p><p class="text-[10px] text-muted">${p.sub}</p></div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3"><p class="text-ivory">${p.project}</p><p class="text-[10px] text-champagne">${p.client}</p></td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(p.status)}">${p.status}</span></td>
+                      <td class="px-4 py-3 text-muted italic max-w-xs">${p.comment ? `"${p.comment}"` : '—'}</td>
+                      <td class="px-4 py-3 text-muted text-[11px]">${p.timestamp || 'Just now'}</td>
+                      <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                        <button onclick="setPhotoStatus(${p.id}, 'Approved')" class="px-2.5 py-1 rounded border border-emeraldMuted/40 text-[#58c48d] hover:bg-emeraldMuted/15 text-[10px]">Approve</button>
+                        <button onclick="setPhotoStatus(${p.id}, 'Revision Requested')" class="px-2.5 py-1 rounded border border-crimsonMuted/40 text-[#e67878] hover:bg-crimsonMuted/15 text-[10px]">Revise</button>
+                      </td>
+                    </tr>
+                  `).join('') || `<tr><td colspan="6" class="px-4 py-8 text-center text-muted">No items in this approval status.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function setPhotoStatus(photoId, newStatus) {
+      const p = state.galleryPhotos.find(x => x.id === photoId);
+      if (p) {
+        p.status = newStatus;
+        p.timestamp = 'Just now';
+        showToast(`${p.title} marked as ${newStatus}.`);
+        renderView();
+        if (state.portalOpen) renderClientPortal();
+      }
+    }
+
+    // 10C. SEPARATE FULL-SCREEN LUXURY CLIENT PORTAL (Warm Ivory #FAF8F4)
+    function openClientPortal(projectId) {
+      if (projectId) state.portalProjectId = projectId;
+      state.portalOpen = true;
+      const overlay = document.getElementById('client-portal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      renderClientPortal();
+    }
+
+    function closeClientPortal() {
+      state.portalOpen = false;
+      const overlay = document.getElementById('client-portal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      renderView(); // refresh approvals / galleries counts
+    }
+
+    function unlockClientPortal(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('portal-pin-input');
+      if (!input || input.value.trim() === '2026') {
+        state.portalUnlocked = true;
+        state.portalPinError = '';
+        renderClientPortal();
+      } else {
+        state.portalPinError = 'Invalid demo PIN. Please use 2026.';
+        renderClientPortal();
+      }
+    }
+
+    function openLightbox(photoId) {
+      const p = state.galleryPhotos.find(x => x.id === photoId);
+      if (!p) return;
+      const lb = document.getElementById('lightbox-overlay');
+      document.getElementById('lightbox-content').innerHTML = `
+        <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white/80 hover:text-gold text-sm">Close ✕</button>
+        <img src="${p.img}" onerror="this.src='${IMG_FALLBACK}'" class="w-full max-h-[78vh] object-contain rounded border border-champagne/40 bg-black" alt="${p.title}" />
+        <div class="mt-3 flex items-center justify-between text-ivory text-xs">
+          <div><p class="font-editorial text-lg">${p.title}</p><p class="text-muted">${p.sub}</p></div>
+          <span class="px-2.5 py-1 rounded border ${badgeClass(p.status)}">${p.status}</span>
+        </div>
+      `;
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById('lightbox-overlay');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    function addPortalComment(e, photoId) {
+      e.preventDefault();
+      const val = e.target.comment.value.trim();
+      const p = state.galleryPhotos.find(x => x.id === photoId);
+      if (p && val) {
+        p.comment = val;
+        p.status = 'Revision Requested';
+        p.timestamp = 'Just now';
+        showToast('Revision comment synced to Studio OS Approvals.');
+        renderClientPortal();
+      }
+    }
+
+    function renderClientPortal() {
+      const overlay = document.getElementById('client-portal-overlay');
+      const activeProject = state.projects.find(p => p.id === state.portalProjectId) || state.projects[0];
+      const photos = state.galleryPhotos.filter(p => p.projectId === state.portalProjectId);
+      const displayPhotos = photos.length ? photos : state.galleryPhotos.slice(0, 4);
+      const favCount = displayPhotos.filter(p => p.fav).length;
+      const albumCount = displayPhotos.filter(p => p.album).length;
+
+      const topBar = `
+        <div class="sticky top-0 z-20 bg-[#171614] text-[#FAF8F4] px-4 sm:px-8 py-2.5 flex items-center justify-between text-xs border-b border-[#B59451]/30">
+          <div class="flex items-center gap-2">
+            <span class="font-editorial tracking-[0.2em] text-[#B59451]">STORY TELLER</span>
+            <span class="text-[#9A9AA4] hidden sm:inline">· Private Client Experience (Frontend Demo)</span>
+          </div>
+          <button onclick="closeClientPortal()" class="px-3 py-1 rounded border border-[#B59451]/50 text-[#FAF8F4] hover:bg-[#B59451]/20 transition-colors">← Return to Studio OS</button>
+        </div>
+      `;
+
+      if (!state.portalUnlocked) {
+        overlay.innerHTML = `
+          ${topBar}
+          <div class="flex-1 flex items-center justify-center p-6">
+            <div class="portal-card rounded-md max-w-md w-full p-8 text-center shadow-xl">
+              <p class="text-[10px] tracking-[0.28em] uppercase portal-accent font-semibold">PRIVATE GALLERY ACCESS</p>
+              <h1 class="font-editorial text-3xl mt-2 text-[#171614]">Story Teller</h1>
+              <p class="text-xs portal-muted mt-2 leading-relaxed">Enter your private project PIN to view photographs, select album favourites, and approve deliverables.</p>
+              <p class="text-[10px] mt-3 px-2.5 py-1 rounded bg-[#B59451]/10 text-[#8a6d33] border border-[#B59451]/30 inline-block">Simulated Access Gate · Demo PIN: <strong>2026</strong></p>
+              <form onsubmit="unlockClientPortal(event)" class="mt-6 space-y-3">
+                <input id="portal-pin-input" type="password" placeholder="Enter PIN (2026)" class="w-full text-center tracking-[0.35em] px-4 py-2.5 rounded border border-[#D8CEBC] bg-[#FAF8F4] text-[#171614] focus:outline-none focus:border-[#B59451]" />
+                ${state.portalPinError ? `<p class="text-xs text-[#C84B4B]">${state.portalPinError}</p>` : ''}
+                <button type="submit" class="w-full py-2.5 rounded bg-[#171614] text-[#FAF8F4] text-xs font-semibold uppercase tracking-widest hover:bg-[#2c2a26]">Unlock Demo Gallery</button>
+              </form>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      overlay.innerHTML = `
+        ${topBar}
+        <div class="max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+          <!-- Hero & Project Selector -->
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2D9C8] pb-6">
+            <div>
+              <p class="text-[10px] tracking-[0.28em] uppercase portal-accent font-semibold">PRIVATE COLLECTION · ${activeProject.category}</p>
+              <h1 class="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">${activeProject.name}</h1>
+              <p class="text-xs portal-muted mt-1.5">${activeProject.location} · ${activeProject.date}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select onchange="state.portalProjectId=this.value; renderClientPortal();" class="bg-white border border-[#D8CEBC] rounded px-3 py-2 text-xs text-[#171614]">
+                ${state.projects.slice(0, 5).map(p => `<option value="${p.id}" ${p.id===state.portalProjectId?'selected':''}>${p.name}</option>`).join('')}
+              </select>
+              <div class="flex gap-4 text-xs bg-white border border-[#E8E0D1] px-4 py-2 rounded">
+                <span><strong class="portal-accent tnum">${favCount}</strong> Favourites</span>
+                <span><strong class="text-[#2E7D5B] tnum">${albumCount}</strong> Album Picks</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cinematic Film Preview Card -->
+          <div class="portal-card rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-3">
+            <div class="md:col-span-2 relative h-56 sm:h-64 bg-[#171614]">
+              <img src="${activeProject.img}" onerror="this.src='${IMG_FALLBACK}'" class="w-full h-full object-cover opacity-75" alt="Film preview" />
+              <button onclick="showToast('Simulated 4K teaser playback (frontend demo).')" class="absolute inset-0 m-auto w-14 h-14 rounded-full bg-white/90 text-[#171614] flex items-center justify-center shadow-xl hover:scale-105 transition-transform">▶</button>
+            </div>
+            <div class="p-6 flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-widest portal-accent font-semibold">CINEMATIC HIGHLIGHT FILM</p>
+                <h3 class="font-editorial text-xl text-[#171614] mt-1">Teaser Cut v2</h3>
+                <p class="text-xs portal-muted mt-2 leading-relaxed">Graded in Story Teller's signature warm editorial palette. Duration: 03:24 (4K Master).</p>
+              </div>
+              <button onclick="showToast('Download simulated (no live cloud storage).')" class="mt-4 py-2 rounded border border-[#171614] text-[#171614] text-xs font-medium hover:bg-[#171614] hover:text-white transition-colors">Download Teaser (Demo)</button>
+            </div>
+          </div>
+
+          <!-- Gallery Grid -->
+          <div>
+            <h2 class="font-editorial text-2xl text-[#171614] mb-4">Photographic Gallery</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${displayPhotos.map(p => `
+                <div class="portal-card rounded-md overflow-hidden shadow-xs flex flex-col">
+                  <div class="h-56 relative bg-[#171614] cursor-pointer overflow-hidden" onclick="openLightbox(${p.id})">
+                    <img src="${p.img}" onerror="this.src='${IMG_FALLBACK}'" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" alt="${p.title}" />
+                    <button onclick="event.stopPropagation(); const ph=state.galleryPhotos.find(x=>x.id===${p.id}); ph.fav=!ph.fav; renderClientPortal();" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center ${p.fav?'text-[#D4AF37]':''}" title="Favourite">${p.fav?'♥':'♡'}</button>
+                  </div>
+                  <div class="p-4 space-y-3 text-xs flex-1 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <div><p class="font-editorial text-base text-[#171614]">${p.title}</p><p class="text-[10px] portal-muted">${p.sub}</p></div>
+                        <span class="px-2 py-0.5 rounded border text-[9px] shrink-0 ${p.status==='Approved'?'bg-[#2E7D5B]/10 text-[#2E7D5B] border-[#2E7D5B]/30':p.status==='Revision Requested'?'bg-[#C84B4B]/10 text-[#C84B4B] border-[#C84B4B]/30':'bg-[#FAF8F4] text-[#6B6559] border-[#D8CEBC]'}">${p.status}</span>
+                      </div>
+                      <label class="mt-2.5 flex items-center gap-2 cursor-pointer text-[11px] text-[#171614]">
+                        <input type="checkbox" ${p.album?'checked':''} onchange="const ph=state.galleryPhotos.find(x=>x.id===${p.id}); ph.album=this.checked; renderClientPortal();" class="accent-[#B59451]" />
+                        Include in Album Selection
+                      </label>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-[#E8E0D1]">
+                      <div class="flex gap-2">
+                        <button onclick="setPhotoStatus(${p.id}, 'Approved')" class="flex-1 py-1.5 rounded bg-[#2E7D5B]/10 text-[#2E7D5B] font-medium hover:bg-[#2E7D5B]/20 text-[11px]">Approve</button>
+                        <button onclick="setPhotoStatus(${p.id}, 'Revision Requested')" class="flex-1 py-1.5 rounded bg-[#C84B4B]/10 text-[#C84B4B] font-medium hover:bg-[#C84B4B]/20 text-[11px]">Request Revision</button>
+                      </div>
+                      <form onsubmit="addPortalComment(event, ${p.id})" class="flex gap-1.5">
+                        <input name="comment" value="${p.comment}" placeholder="Add note / revision request..." class="flex-1 bg-[#FAF8F4] border border-[#D8CEBC] rounded px-2 py-1 text-[11px] text-[#171614]" />
+                        <button type="submit" class="px-2.5 py-1 rounded bg-[#171614] text-white text-[10px]">Send</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Simulated Final Delivery Download Section -->
+          <div class="portal-card rounded-md p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest portal-accent font-semibold">FINAL DELIVERY & ARCHIVE</p>
+              <h3 class="font-editorial text-xl text-[#171614] mt-0.5">High-Resolution Masters Package</h3>
+              <p class="text-xs portal-muted mt-1">Gallery link expires: <strong>30 June 2027</strong> · Simulated frontend download (no live cloud storage).</p>
+            </div>
+            <button onclick="showToast('ZIP download simulated (demo only).')" class="px-5 py-2.5 rounded bg-[#171614] text-[#FAF8F4] text-xs font-semibold hover:bg-[#2c2a26] shrink-0">Download All Photos (Demo)</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. TEAM MANAGEMENT
+    function viewTeam() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('OPERATIONS · CREW', 'Team Roster & Workload', 'Photographers, cinematographers, editors, and drone operators across Nagpur & Pune.')}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${state.team.map(m => `
+              <div class="card-luxury rounded-md p-5">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-surface border border-champagne/40 flex items-center justify-center font-editorial text-gold">${m.code}</div>
+                    <div>
+                      <h3 class="text-sm font-medium text-ivory">${m.name}</h3>
+                      <p class="text-[11px] text-muted">${m.role}</p>
+                    </div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(m.status)}">${m.status}</span>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  ${m.skills.map(sk => `<span class="px-2 py-0.5 rounded bg-obsidian border border-borderline text-[10px] text-champagne">${sk}</span>`).join('')}
+                </div>
+                <div class="mt-4 text-xs">
+                  <div class="flex justify-between mb-1"><span class="text-muted">Monthly Workload (${m.city})</span><span class="tnum text-ivory">${m.load}%</span></div>
+                  <div class="h-1.5 w-full bg-surface rounded-full overflow-hidden"><div class="h-full ${m.load>85?'bg-crimsonMuted':'bg-champagne'}" style="width:${m.load}%"></div></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // 9. PRODUCTION / EDITING WORKFLOW
+    function viewEditing() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('OPERATIONS · POST-PRODUCTION', 'Editing & Production Workflow', 'Shoot Completed → Data Backup → Photo Culling → Editing → Internal Review → Client Review → Final Approval.')}
+          <div class="card-luxury rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                  <tr><th class="px-4 py-3">Project</th><th class="px-4 py-3">Stage</th><th class="px-4 py-3">Editor</th><th class="px-4 py-3">Culling</th><th class="px-4 py-3">Video Status</th><th class="px-4 py-3">Retouch</th><th class="px-4 py-3">Revisions</th><th class="px-4 py-3">Deadline</th></tr>
+                </thead>
+                <tbody class="divide-y divide-borderline">
+                  ${state.editingQueue.map(q => `
+                    <tr class="hover:bg-surface/60">
+                      <td class="px-4 py-3 font-medium text-ivory">${q.project}<div class="text-[10px] text-muted font-normal mt-0.5">${q.note}</div></td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(q.stage)}">${q.stage}</span></td>
+                      <td class="px-4 py-3 text-ivory">${q.editor}</td>
+                      <td class="px-4 py-3 tnum text-champagne">${q.culling}%</td>
+                      <td class="px-4 py-3 text-muted">${q.video}</td>
+                      <td class="px-4 py-3 text-muted">${q.retouch}</td>
+                      <td class="px-4 py-3 tnum ${q.revisions>0?'text-amberMuted':'text-muted'}">${q.revisions}</td>
+                      <td class="px-4 py-3 tnum text-ivory">${q.deadline}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 10. CLIENT GALLERY & APPROVAL PORTAL
+    function viewGalleries() {
+      const favCount = state.galleryPhotos.filter(p => p.fav).length;
+      const appCount = state.galleryPhotos.filter(p => p.status === 'Approved').length;
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader(
+            'CLIENT EXPERIENCE · PRIVATE PORTAL',
+            'Aarti & Rohan — Wedding Gallery',
+            'Luxury photo proofing & album selection portal. Toggle light ivory client presentation mode.',
+            `<button onclick="state.portalLightMode=!state.portalLightMode; renderView();" class="px-3.5 py-2 rounded border border-champagne text-xs ${state.portalLightMode?'bg-champagne text-obsidian font-semibold':'text-gold hover:bg-champagne/10'}">${state.portalLightMode?'Switch to Studio Dark':'Preview Client Portal (Ivory)'}</button>`
+          )}
+
+          <div class="rounded-lg p-5 sm:p-8 transition-colors ${state.portalLightMode?'portal-ivory':'bg-graphite border border-borderline'}">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b ${state.portalLightMode?'border-[#E2D9C8]':'border-borderline'} pb-5 mb-6">
+              <div>
+                <p class="text-[10px] tracking-[0.26em] uppercase text-champagne">STORY TELLER · PRIVATE COLLECTION</p>
+                <h2 class="font-editorial text-2xl sm:text-3xl mt-1">Aarti & Rohan</h2>
+                <p class="text-xs ${state.portalLightMode?'portal-muted':'text-muted'} mt-1">14 January 2027 · Nagpur · 40-Sheet Album Selection</p>
+              </div>
+              <div class="flex gap-4 text-xs">
+                <div class="text-center"><p class="font-editorial text-xl text-champagne tnum">${favCount}</p><p class="${state.portalLightMode?'portal-muted':'text-muted'} text-[10px] uppercase">Favorites</p></div>
+                <div class="text-center"><p class="font-editorial text-xl text-[#2E7D5B] tnum">${appCount}/${state.galleryPhotos.length}</p><p class="${state.portalLightMode?'portal-muted':'text-muted'} text-[10px] uppercase">Approved</p></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${state.galleryPhotos.map((p, idx) => `
+                <div class="rounded-md overflow-hidden ${state.portalLightMode?'portal-card':'bg-obsidian border border-borderline'}">
+                  <div class="h-48 ${p.frame} relative flex items-end p-4">
+                    <button onclick="state.galleryPhotos[${idx}].fav=!state.galleryPhotos[${idx}].fav; renderView();" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 backdrop-blur flex items-center justify-center text-sm ${p.fav?'text-gold':'text-white/70 hover:text-white'}" title="Favorite">${p.fav?'♥':'♡'}</button>
+                    <div>
+                      <p class="font-editorial text-ivory text-base leading-tight">${p.title}</p>
+                      <p class="text-[10px] text-ivory/70 mt-0.5">${p.sub}</p>
+                    </div>
+                  </div>
+                  <div class="p-3.5 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(p.status)}">${p.status}</span>
+                      <div class="flex gap-1.5">
+                        <button onclick="state.galleryPhotos[${idx}].status='Approved'; showToast('Photo approved.'); renderView();" class="px-2 py-1 rounded border border-emeraldMuted/40 text-[#2E7D5B] hover:bg-emeraldMuted/10 text-[10px]">Approve</button>
+                        <button onclick="state.galleryPhotos[${idx}].status='Revision Requested'; showToast('Revision flagged.'); renderView();" class="px-2 py-1 rounded border border-crimsonMuted/40 text-crimsonMuted hover:bg-crimsonMuted/10 text-[10px]">Revise</button>
+                      </div>
+                    </div>
+                    ${p.comment ? `<p class="text-[11px] ${state.portalLightMode?'portal-muted':'text-muted'} italic">"${p.comment}"</p>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function viewApprovals() {
+      return viewGalleries();
+    }
+
+    // 11. COMMERCIAL SHOOT WORKSPACE
+    function viewCommercial() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('OPERATIONS · B2B', 'Commercial Campaign Workspace', 'Structured briefs, shot lists, storyboards, and revision milestones for brand clients.')}
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 card-luxury rounded-md p-5 space-y-4">
+              <div class="flex items-start justify-between border-b border-borderline pb-4">
+                <div>
+                  <span class="text-[10px] uppercase tracking-widest text-champagne">ACTIVE CAMPAIGN · PUNE</span>
+                  <h2 class="font-editorial text-2xl text-ivory mt-1">Veda Botanicals — Q1 Product Launch</h2>
+                  <p class="text-xs text-muted mt-1">Creative Brief: Minimal warm limestone aesthetics, natural morning shadows, 60s hero brand film.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded border text-[10px] ${badgeClass('Shoot Scheduled')}">Shoot Scheduled</span>
+              </div>
+              <div>
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-champagne mb-3">Campaign Shot List</h3>
+                <div class="space-y-2 text-xs">
+                  ${state.shotList.map((s, i) => `
+                    <label class="flex items-center justify-between p-3 rounded bg-obsidian border border-borderline cursor-pointer">
+                      <span class="flex items-center gap-3">
+                        <input type="checkbox" ${s.done?'checked':''} onchange="state.shotList[${i}].done=this.checked; renderView();" class="accent-[#C9A96E]" />
+                        <span class="${s.done?'text-muted line-through':'text-ivory'}">${s.item}</span>
+                      </span>
+                      <span class="text-[10px] text-champagne">${s.type}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="card-luxury rounded-md p-5 space-y-4 text-xs">
+              <h3 class="font-editorial text-lg text-ivory">Approval Milestones</h3>
+              <div class="space-y-3 border-l border-champagne/30 pl-3">
+                <div><p class="text-ivory font-medium">Creative Brief & Moodboard</p><p class="text-[#58c48d] text-[10px]">Approved · 16 Dec</p></div>
+                <div><p class="text-ivory font-medium">Storyboard & Shot List</p><p class="text-[#58c48d] text-[10px]">Approved · 20 Dec</p></div>
+                <div><p class="text-ivory font-medium">Rough Cut (v1) Review</p><p class="text-muted text-[10px]">Due · 24 Jan 2027</p></div>
+                <div><p class="text-ivory font-medium">Final 4K Masters & Reels</p><p class="text-muted text-[10px]">Due · 30 Jan 2027</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 12. FINAL DELIVERY & ARCHIVE
+    function viewDeliveries() {
+      const usedGB = 232;
+      const quotaGB = 1000;
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('CLIENT EXPERIENCE · ARCHIVE', 'Final Delivery & Storage Archive', 'Manage download links, expiry dates, album shipping, and RAID/Cloud backup status.')}
+          <div class="card-luxury rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+            <div class="flex-1">
+              <div class="flex justify-between mb-1.5"><span class="text-ivory font-medium">Studio Cloud Storage Quota (1 TB Plan)</span><span class="tnum text-champagne">${usedGB} GB / ${quotaGB} GB used</span></div>
+              <div class="h-2 w-full bg-obsidian rounded-full overflow-hidden border border-borderline"><div class="h-full bg-champagne" style="width:${(usedGB/quotaGB)*100}%"></div></div>
+            </div>
+            <span class="text-[10px] text-muted shrink-0">Cold Archive recommended after 180 days</span>
+          </div>
+          <div class="card-luxury rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                  <tr><th class="px-4 py-3">Project</th><th class="px-4 py-3">Assets</th><th class="px-4 py-3">Expiry</th><th class="px-4 py-3">Access</th><th class="px-4 py-3">Album</th><th class="px-4 py-3">Backup</th><th class="px-4 py-3 text-right">Link</th></tr>
+                </thead>
+                <tbody class="divide-y divide-borderline">
+                  ${state.deliveries.map(d => `
+                    <tr class="hover:bg-surface/60">
+                      <td class="px-4 py-3 font-medium text-ivory">${d.project}<div class="text-[10px] text-muted font-normal">${d.storageGB} GB</div></td>
+                      <td class="px-4 py-3 text-muted">${d.photos} · ${d.video}</td>
+                      <td class="px-4 py-3 tnum text-ivory">${d.expiry}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded border text-[10px] ${badgeClass(d.access)}">${d.access}</span></td>
+                      <td class="px-4 py-3 text-muted">${d.album}</td>
+                      <td class="px-4 py-3 text-champagne text-[11px]">${d.backup}</td>
+                      <td class="px-4 py-3 text-right"><button onclick="copyText('${d.link}')" class="px-2.5 py-1 rounded border border-borderline text-[10px] text-ivory hover:border-champagne/50">Copy Link</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function copyText(txt) {
+      const el = document.createElement('textarea');
+      el.value = txt;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      showToast('Delivery link copied to clipboard.');
+    }
+
+    // 13. FINANCE & REPORTS
+    function viewFinance() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('BUSINESS INSIGHTS · FINANCE', 'Finance & Revenue Reports', 'Project-wise revenue, pending balances, expenses, and category breakdown.')}
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="card-luxury rounded-md p-4"><p class="text-[10px] uppercase text-muted">FY Collected Revenue</p><p class="font-editorial text-2xl text-gold tnum mt-2">₹57.40L</p></div>
+            <div class="card-luxury rounded-md p-4"><p class="text-[10px] uppercase text-muted">Payments Received (Dec)</p><p class="font-editorial text-2xl text-[#58c48d] tnum mt-2">₹12.40L</p></div>
+            <div class="card-luxury rounded-md p-4"><p class="text-[10px] uppercase text-muted">Outstanding Balances</p><p class="font-editorial text-2xl text-amberMuted tnum mt-2">₹4.85L</p></div>
+            <div class="card-luxury rounded-md p-4"><p class="text-[10px] uppercase text-muted">Studio Expenses (Dec)</p><p class="font-editorial text-2xl text-ivory tnum mt-2">₹2.95L</p></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="card-luxury rounded-md p-5">
+              <h2 class="font-editorial text-lg text-ivory mb-4">Revenue by Service Category</h2>
+              <div class="h-64 relative"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="card-luxury rounded-md p-5">
+              <h2 class="font-editorial text-lg text-ivory mb-3">Pending Invoices</h2>
+              <div class="space-y-2.5 text-xs">
+                ${state.projects.filter(p => p.budget > p.paid).map(p => `
+                  <div class="flex items-center justify-between p-3 rounded bg-obsidian border border-borderline">
+                    <div><p class="text-ivory font-medium">${p.name}</p><p class="text-[10px] text-muted">Shoot Date: ${p.date}</p></div>
+                    <div class="text-right"><p class="text-amberMuted font-semibold tnum">${fmtINR(p.budget - p.paid)}</p><p class="text-[10px] text-muted">Balance Due</p></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function initCategoryChart() {
+      const ctx = document.getElementById('categoryChart');
+      if (!ctx) return;
+      if (state.categoryChartInstance) state.categoryChartInstance.destroy();
+      state.categoryChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Weddings', 'Commercial', 'Pre-Wedding', 'Maternity / Baby', 'Reels / Drone'],
+          datasets: [{
+            data: [48, 24, 14, 8, 6],
+            backgroundColor: ['#D4AF37', '#C9A96E', '#2E7D5B', '#525260', '#8C7444'],
+            borderColor: '#141418',
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#9A9AA4', font: { size: 11 } } } },
+        },
+      });
+    }
+
+    // 14. STUDIO SETTINGS & TEAM ACCESS
+    function viewSettings() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('SETTINGS · BRAND SYSTEM', 'Studio Settings & Design Tokens', 'Brand identity tokens inspired by Story Teller Photography (Nagpur & Pune).')}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="card-luxury rounded-md p-5 space-y-4">
+              <h3 class="font-editorial text-lg text-ivory">Color Palette Tokens</h3>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                ${[['#0B0B0D','Deep Charcoal'],['#141418','Dark Graphite'],['#F5F1E8','Warm Ivory'],['#D4AF37','Champagne Gold'],['#2E7D5B','Restrained Emerald'],['#C84B4B','Restrained Red']].map(([hex, name]) => `
+                  <div class="flex items-center gap-3 p-2 rounded bg-obsidian border border-borderline">
+                    <span class="w-8 h-8 rounded border border-borderline shrink-0" style="background:${hex}"></span>
+                    <div><p class="text-ivory font-medium">${name}</p><p class="text-[10px] font-mono text-muted">${hex}</p></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="card-luxury rounded-md p-5 space-y-3 text-xs">
+              <h3 class="font-editorial text-lg text-ivory">Typography & Identity</h3>
+              <div class="p-3 rounded bg-obsidian border border-borderline">
+                <p class="text-[10px] text-champagne uppercase">Display / Editorial Serif</p>
+                <p class="font-editorial text-2xl text-ivory mt-1">Playfair Display — Stories told in light.</p>
+              </div>
+              <div class="p-3 rounded bg-obsidian border border-borderline">
+                <p class="text-[10px] text-champagne uppercase">UI / Data Sans-Serif</p>
+                <p class="text-base text-ivory mt-1">Inter — ₹12,40,000 · Tabular Numeric Alignment</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function viewAccess() {
+      return `
+        <section class="view-section space-y-5">
+          ${pageHeader('SETTINGS · RBAC', 'Team Access Control', 'Manage role permissions across Admin, Producer, Photographer, and Editor accounts.')}
+          <div class="card-luxury rounded-md overflow-hidden">
+            <table class="w-full text-xs text-left">
+              <thead class="text-[10px] uppercase tracking-wider text-muted bg-surface/50 border-b border-borderline">
+                <tr><th class="px-4 py-3">Role</th><th class="px-4 py-3">Enquiries / Quotes</th><th class="px-4 py-3">Projects & Calendar</th><th class="px-4 py-3">Editing & Galleries</th><th class="px-4 py-3">Finance & Settings</th></tr>
+              </thead>
+              <tbody class="divide-y divide-borderline text-ivory">
+                <tr><td class="px-4 py-3 font-medium text-gold">Studio Admin</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td></tr>
+                <tr><td class="px-4 py-3 font-medium">Producer</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-amberMuted">View Only</td><td class="px-4 py-3 text-muted">No Access</td></tr>
+                <tr><td class="px-4 py-3 font-medium">Photographer</td><td class="px-4 py-3 text-muted">No Access</td><td class="px-4 py-3 text-amberMuted">Assigned Only</td><td class="px-4 py-3 text-amberMuted">Upload Only</td><td class="px-4 py-3 text-muted">No Access</td></tr>
+                <tr><td class="px-4 py-3 font-medium">Editor</td><td class="px-4 py-3 text-muted">No Access</td><td class="px-4 py-3 text-amberMuted">View Only</td><td class="px-4 py-3 text-[#58c48d]">Full Access</td><td class="px-4 py-3 text-muted">No Access</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    // Boot Application
+    window.onload = function () {
+      renderSidebar();
+      renderView();
+      if (window.lucide) lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

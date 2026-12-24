@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.DS_Store
+
+# IDE and local environment
+.vscode/
+.idea/
+*.log
+
+# Local backup files
+*.backup.css
