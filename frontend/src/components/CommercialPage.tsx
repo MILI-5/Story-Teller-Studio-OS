@@ -69,13 +69,13 @@ const amount = (value: number | string | undefined) =>
   Number(value ?? 0) || 0
 
 const money = (value: number) =>
-  `?${value.toLocaleString('en-IN', {
+  `INR ${value.toLocaleString('en-IN', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`
 
 const formatDate = (value: string) => {
-  if (!value) return '—'
+  if (!value) return 'â€”'
   const date = new Date(`${value.slice(0, 10)}T00:00:00`)
   return Number.isNaN(date.getTime())
     ? value
@@ -482,7 +482,7 @@ export default function CommercialPage() {
                     <option value="">Select booking</option>
                     {bookings.map(booking => (
                       <option key={booking.id} value={booking.id}>
-                        {booking.booking_number} — {booking.title}
+                        {booking.booking_number} â€” {booking.title}
                       </option>
                     ))}
                   </select>
@@ -604,5 +604,6 @@ export default function CommercialPage() {
     </div>
   )
 }
+
 
 
